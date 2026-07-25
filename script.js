@@ -754,21 +754,35 @@ function handleExcelUpload(event) {
                         // Read explicit columns if they exist (some Excel formats have separate columns)
                         let exHouse = String(row['House No'] || row['No Rumah'] || row['No. Rumah'] || '');
                         let exStreet = String(row['Jalan'] || row['Street'] || '');
-                        let exArea = String(row['Taman'] || row['Area'] || row['Kawasan'] || '');
-                        let exBandar = String(row['Bandar'] || row['City'] || row['Bandar / City'] || '');
-                        let exState = String(row['State'] || row['Negeri'] || '');
+                        let exArea = String(row['Taman'] || row['Area'] || row['Kawasan'] || row['Taman / Area'] || '');
+                        let exBandar = String(row['Bandar'] || row['City'] || row['Bandar / City'] || row['Bandar / Negeri'] || '');
+                        let exState = String(row['State'] || row['Negeri'] || row['Bandar / Negeri'] || '');
                         let exPostcode = String(row['Postcode'] || row['Poskod'] || '');
 
                         // Use extractMalaysianAddress to parse the combined Address intelligently
                         const parsed = extractMalaysianAddress(rawAddr);
 
                         // Merge: Explicit columns override extracted values
-                        const house = exHouse || parsed.house;
-                        const street = exStreet || parsed.street;
-                        const area = exArea || parsed.area;
-                        const bandar = exBandar || parsed.bandar;
-                        const state = exState || parsed.state;
-                        const postcode = exPostcode || parsed.postcode;
+                        let house = exHouse || parsed.house;
+                        let street = exStreet || parsed.street;
+                        let area = exArea || parsed.area;
+                        let bandar = exBandar || parsed.bandar;
+                        let state = exState || parsed.state;
+                        let postcode = exPostcode || parsed.postcode;
+
+                        // Normalize casing for explicitly extracted columns to ensure correct grouping
+                        const toTitleCase = (str) => {
+                            return str.replace(/\w\S*/g, (txt) => {
+                                return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+                            }).replace(/\b(And|Or|Bin|Binti)\b/gi, match => match.toLowerCase());
+                        };
+                        
+                        house = toTitleCase(house).replace(/No\./i, 'No.');
+                        street = toTitleCase(street);
+                        area = toTitleCase(area);
+                        bandar = toTitleCase(bandar);
+                        state = toTitleCase(state);
+
                         const fullAddr = rawAddr || `${house}, ${street}, ${area}, ${postcode} ${bandar}, ${state}`;
 
                         parsedDeliveries.push({
