@@ -1,14 +1,14 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan (Live GPS Distance in m / km & Bandar Tagging)
+// Mode 2 & Mode 3: Live GPS Position Integration across AI Route & Decision Plan
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=6')
+        navigator.serviceWorker.register('./sw.js?v=7')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -288,20 +288,22 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCustomDecisionPlan();
 });
 
+// Live Continuous GPS Tracking for Mode 2 (AI Route) & Mode 3 (Own Decision Plan)
 function initLiveGpsTracking() {
     if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                liveRiderPos.lat = pos.coords.latitude;
-                liveRiderPos.lng = pos.coords.longitude;
-                liveRiderPos.name = 'Rider Current Location (GPS Active)';
-                renderCustomDecisionPlan();
-            },
-            (err) => {
-                console.log('GPS Geolocation using Melaka Hub default:', err.message);
-            },
-            { enableHighAccuracy: true, timeout: 5000 }
-        );
+        const updatePos = (pos) => {
+            liveRiderPos.lat = pos.coords.latitude;
+            liveRiderPos.lng = pos.coords.longitude;
+            liveRiderPos.name = 'Rider Live GPS Position';
+            calculateAiRouteSequence();
+            renderCustomDecisionPlan();
+        };
+
+        navigator.geolocation.getCurrentPosition(updatePos, (err) => {
+            console.log('GPS Geolocation using Melaka Hub default:', err.message);
+        }, { enableHighAccuracy: true, timeout: 5000 });
+
+        navigator.geolocation.watchPosition(updatePos, (err) => {}, { enableHighAccuracy: true, maximumAge: 10000 });
     }
 }
 
@@ -682,6 +684,7 @@ function filterSequenceList(filterType) {
     calculateAiRouteSequence();
 }
 
+// Mode 2: Calculate AI Route starting from RIDER LIVE GPS POSITION
 function calculateAiRouteSequence() {
     const unvisited = [...melakaVideoDeliveries];
     const optimizedSequence = [];
@@ -764,7 +767,7 @@ function renderAiRouteResults(sequenceList) {
                 </h4>
                 <p>
                     <strong>Resi No:</strong> ${item.id} | <strong>Phone:</strong> ${item.recipient.phone} | 
-                    <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedDist}</span>
+                    <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedDist} from current GPS</span>
                 </p>
                 <p><i class="fa-solid fa-location-dot"></i> <span class="bandar-tag">Bandar: ${item.address.cityBandar || 'Melaka'}</span> - ${item.address.full}</p>
             </div>
@@ -793,7 +796,7 @@ function renderAiRouteResults(sequenceList) {
 
     if (nextRecommendedStop) {
         rationaleText.innerHTML = `
-            <strong>PETROL SAVING PLAN: Next Recommended Stop ➔ ${nextRecommendedStop.recipient.name} (${nextRecommendedStop.address.area}) MUST BE VISITED NEXT.</strong><br>
+            <strong>PETROL SAVING PLAN: Next Recommended Stop ➔ ${nextRecommendedStop.recipient.name} (${nextRecommendedStop.address.area}) MUST BE VISITED NEXT FROM YOUR LIVE GPS POSITION.</strong><br>
             Progress: <strong>${completedCount} / ${totalCount} Tasks Completed (${Math.round((completedCount / totalCount) * 100)}%)</strong>. 
             Remaining ${remainingCount} stops are clustered to save approx. <strong>${petrolSavedLiters} Liters of petrol</strong>!
         `;
@@ -807,16 +810,59 @@ function renderAiRouteResults(sequenceList) {
     initAiRouteMap(sequenceList);
 }
 
-// ==========================================================================
-// MODE 3: RIDER OWN DECISION PLAN (LIVE DISTANCE IN m/km & BANDAR TAGGING)
-// ==========================================================================
+// Mode 2 AI Route Map centered on Rider Live GPS Position
+function initAiRouteMap(sequenceList) {
+    const mapBox = document.getElementById('aiRouteMap');
+    if (!mapBox) return;
+    if (aiRouteMapInstance) { aiRouteMapInstance.remove(); aiRouteMapInstance = null; }
+
+    aiRouteMapInstance = L.map(mapBox).setView([liveRiderPos.lat, liveRiderPos.lng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(aiRouteMapInstance);
+
+    const riderIcon = L.divIcon({
+        className: 'custom-map-icon rider-pin',
+        html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-motorcycle"></i></div>`,
+        iconSize: [34, 34], iconAnchor: [17, 17]
+    });
+    L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: riderIcon }).addTo(aiRouteMapInstance).bindPopup('<strong>Your Current Live Position (GPS Active)</strong>');
+
+    const routePolyline = [[liveRiderPos.lat, liveRiderPos.lng]];
+
+    sequenceList.forEach((item, index) => {
+        const isDone = completedDeliveryIds.has(item.id);
+        const isFirstActive = !isDone && sequenceList.find(seq => !completedDeliveryIds.has(seq.id))?.id === item.id;
+        
+        let color = isDone ? '#22c55e' : (isFirstActive ? '#8b5cf6' : '#ef4444');
+        
+        const stopIcon = L.divIcon({
+            className: 'custom-map-icon stop-pin',
+            html: `<div style="background:${color};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;">${isDone ? '✓' : (index + 1)}</div>`,
+            iconSize: [30, 30], iconAnchor: [15, 15]
+        });
+
+        L.marker([item.location.lat, item.location.lng], { icon: stopIcon }).addTo(aiRouteMapInstance)
+            .bindPopup(`<strong>Stop #${index + 1}: ${item.recipient.name} ${isDone ? '(Completed ✓)' : ''}</strong><br>${item.address.full}`);
+
+        if (!isDone) {
+            routePolyline.push([item.location.lat, item.location.lng]);
+        }
+    });
+
+    if (routePolyline.length > 1) {
+        L.polyline(routePolyline, { color: '#8b5cf6', weight: 4, opacity: 0.85, dashArray: '6, 6' }).addTo(aiRouteMapInstance);
+    }
+}
+
+// Mode 3: Rider Own Decision Plan
 function renderCustomDecisionPlan() {
     const container = document.getElementById('tamanBreakdownContainer');
     if (!container) return;
 
     container.innerHTML = '';
 
-    // Extract unique Bandar/Cities in current run
     const bandarCounts = {};
     melakaVideoDeliveries.forEach(item => {
         const b = item.address.cityBandar || 'Bukit Katil';
@@ -827,7 +873,6 @@ function renderCustomDecisionPlan() {
     document.getElementById('decStateName').textContent = 'Melaka';
     document.getElementById('decBandarNames').textContent = bandarSummaryStr || 'Bukit Katil, Ayer Keroh';
     
-    // Group deliveries by Taman (address.area)
     const tamanGroups = {};
     melakaVideoDeliveries.forEach(item => {
         const taman = item.address.area || 'General Area';
@@ -844,13 +889,11 @@ function renderCustomDecisionPlan() {
         const doneInTaman = parcelsInTaman.filter(p => completedDeliveryIds.has(p.id)).length;
         const totalInTaman = parcelsInTaman.length;
 
-        // Calculate live distance from rider position to center of this Taman
         const avgLat = parcelsInTaman.reduce((sum, p) => sum + p.location.lat, 0) / totalInTaman;
         const avgLng = parcelsInTaman.reduce((sum, p) => sum + p.location.lng, 0) / totalInTaman;
         const distFromRiderKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, avgLat, avgLng);
         const formattedTamanDist = formatDistanceString(distFromRiderKm);
 
-        // Group parcels inside Taman by Street (Jalan)
         const streetGroups = {};
         parcelsInTaman.forEach(p => {
             const street = p.address.street || 'Jalan Utama';
@@ -951,7 +994,7 @@ function initCustomDecisionMap() {
     if (!mapBox) return;
     if (customDecisionMapInstance) { customDecisionMapInstance.remove(); customDecisionMapInstance = null; }
 
-    customDecisionMapInstance = L.map(mapBox).setView([2.2350, 102.3100], 13);
+    customDecisionMapInstance = L.map(mapBox).setView([liveRiderPos.lat, liveRiderPos.lng], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '&copy; OpenStreetMap'
@@ -962,9 +1005,8 @@ function initCustomDecisionMap() {
         html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-motorcycle"></i></div>`,
         iconSize: [34, 34], iconAnchor: [17, 17]
     });
-    L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: riderIcon }).addTo(customDecisionMapInstance).bindPopup(`<strong>${liveRiderPos.name}</strong>`);
+    L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: riderIcon }).addTo(customDecisionMapInstance).bindPopup('<strong>Your Current Live Position (GPS Active)</strong>');
 
-    // Group deliveries by Taman for map clusters
     const mapTamanGroups = {};
     melakaVideoDeliveries.forEach(item => {
         const t = item.address.area || 'Melaka Area';
@@ -993,51 +1035,6 @@ function initCustomDecisionMap() {
         L.marker([first.location.lat, first.location.lng], { icon: clusterIcon }).addTo(customDecisionMapInstance)
             .bindPopup(`<strong>${tamanName}</strong><br>Bandar: ${bandar}<br>Parcels: ${doneCount}/${totalCount} Done<br>Distance: ${distStr} from Live GPS`);
     });
-}
-
-function initAiRouteMap(sequenceList) {
-    const mapBox = document.getElementById('aiRouteMap');
-    if (!mapBox) return;
-    if (aiRouteMapInstance) { aiRouteMapInstance.remove(); aiRouteMapInstance = null; }
-
-    aiRouteMapInstance = L.map(mapBox).setView([2.2350, 102.3100], 13);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, attribution: '&copy; OpenStreetMap'
-    }).addTo(aiRouteMapInstance);
-
-    const hubIcon = L.divIcon({
-        className: 'custom-map-icon hub-pin',
-        html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-warehouse"></i></div>`,
-        iconSize: [34, 34], iconAnchor: [17, 17]
-    });
-    L.marker([RIDER_HUB.lat, RIDER_HUB.lng], { icon: hubIcon }).addTo(aiRouteMapInstance).bindPopup('<strong>Melaka Central Hub (Ayer Keroh)</strong>');
-
-    const routePolyline = [[RIDER_HUB.lat, RIDER_HUB.lng]];
-
-    sequenceList.forEach((item, index) => {
-        const isDone = completedDeliveryIds.has(item.id);
-        const isFirstActive = !isDone && sequenceList.find(seq => !completedDeliveryIds.has(seq.id))?.id === item.id;
-        
-        let color = isDone ? '#22c55e' : (isFirstActive ? '#8b5cf6' : '#ef4444');
-        
-        const stopIcon = L.divIcon({
-            className: 'custom-map-icon stop-pin',
-            html: `<div style="background:${color};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;">${isDone ? '✓' : (index + 1)}</div>`,
-            iconSize: [30, 30], iconAnchor: [15, 15]
-        });
-
-        L.marker([item.location.lat, item.location.lng], { icon: stopIcon }).addTo(aiRouteMapInstance)
-            .bindPopup(`<strong>Stop #${index + 1}: ${item.recipient.name} ${isDone ? '(Completed ✓)' : ''}</strong><br>${item.address.full}`);
-
-        if (!isDone) {
-            routePolyline.push([item.location.lat, item.location.lng]);
-        }
-    });
-
-    if (routePolyline.length > 1) {
-        L.polyline(routePolyline, { color: '#8b5cf6', weight: 4, opacity: 0.85, dashArray: '6, 6' }).addTo(aiRouteMapInstance);
-    }
 }
 
 function getDistanceKm(lat1, lon1, lat2, lon2) {
@@ -1076,7 +1073,7 @@ function openMultiStopGoogle() {
         alert('All deliveries completed!');
         return;
     }
-    const origin = `${RIDER_HUB.lat},${RIDER_HUB.lng}`;
+    const origin = `${liveRiderPos.lat},${liveRiderPos.lng}`;
     const destination = encodeURIComponent(activeParcels[activeParcels.length - 1].address.full);
     const waypoints = activeParcels.slice(0, 8).map(item => encodeURIComponent(item.address.full)).join('|');
     
