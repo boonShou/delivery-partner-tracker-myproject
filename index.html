@@ -45,9 +45,12 @@
                 </div>
                 <div class="header-actions">
                     <div class="live-clock" id="liveClock">--:--:--</div>
-                    <!-- Reset & Clean Everyday Data Button -->
-                    <button type="button" class="btn-reset-daily" id="btnResetDaily" onclick="resetDailyData()" title="Clean & Reset Daily Data for New Day Run">
-                        <i class="fa-solid fa-broom"></i> <span>Reset Daily Data</span>
+                    <!-- Remove All Data & Reload Demo Buttons -->
+                    <button type="button" class="btn-reset-daily" id="btnResetDaily" onclick="resetDailyData()" title="Remove All Parcel Data for a Clean Slate">
+                        <i class="fa-solid fa-trash-can"></i> <span>Remove All Data</span>
+                    </button>
+                    <button type="button" class="btn-reset-daily btn-reload-demo" id="btnReloadDemo" onclick="reloadDemoData()" title="Reload 33 Melaka Demo Parcels">
+                        <i class="fa-solid fa-rotate-left"></i> <span>Reload Demo</span>
                     </button>
                     <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Dark Mode" title="Toggle Light/Dark Theme">
                         <i class="fa-solid fa-moon"></i>
@@ -585,7 +588,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Leaflet JS for Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- App Script (v10 Cache-Buster) -->
-    <script src="script.js?v=10"></script>
+    <!-- App Script (v11 Cache-Buster) -->
+    <script src="script.js?v=11"></script>
 </body>
 </html>

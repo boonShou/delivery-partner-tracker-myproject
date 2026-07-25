@@ -1,21 +1,21 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan - "Go Here First" Selection Engine
+// Mode 3: Rider Own Decision Plan & Complete Reset Engine
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=10')
+        navigator.serviceWorker.register('./sw.js?v=11')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
 }
 
-// Full 33 Real Melaka Deliveries Database extracted directly from uploaded video
-let melakaVideoDeliveries = [
+// Master Initial 33 Real Melaka Deliveries Database
+const initialMelakaVideoDeliveries = [
     {
         id: 'PL240958415179',
         recipient: { name: 'A00000 0000d', phone: '012-6617416' },
@@ -249,9 +249,15 @@ let melakaVideoDeliveries = [
     }
 ];
 
-// Master Delivery Database
+// Active Delivery Dataset
+let melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
+
+// Master Delivery Database Lookup Object
 const deliveryDatabase = {};
 function syncDatabase() {
+    // Clear old entries first
+    Object.keys(deliveryDatabase).forEach(key => delete deliveryDatabase[key]);
+    
     melakaVideoDeliveries.forEach(item => {
         deliveryDatabase[item.id] = {
             ...item,
@@ -344,25 +350,43 @@ function centerOnRiderLocation(mapType) {
     }
 }
 
-// Reset & Clean Everyday Data Engine
+// Reset & Clear All Data Engine (Completely Removes All Parcels for Clean Slate)
 function resetDailyData() {
-    const confirmReset = confirm('🧹 Adakah anda pasti untuk reset & bersihkan data penghantaran harian?\n\n- Semua status selesai (Completed) akan di-reset ke Pending.\n- Memanifestasikan data baru untuk tugas hari ini.');
+    const confirmReset = confirm('🧹 Adakah anda pasti untuk BUANG SEMUA DATA (Remove All Data)?\n\n- Semua rekod parcel harian akan dipadamkan sepenuhnya.\n- Aplikasi akan dikosongkan untuk muat naik fail Excel / manifest baharu hari ini.');
     
     if (confirmReset) {
-        localStorage.removeItem('melakaCompletedIds');
+        melakaVideoDeliveries = [];
+        aiDeliveryQueue = [];
         completedDeliveryIds.clear();
         riderSelectedTaman = null;
+        currentDeliveryObject = null;
         
-        melakaVideoDeliveries.forEach(item => {
-            item.status = 'Pending';
-        });
-        
+        localStorage.removeItem('melakaCompletedIds');
         syncDatabase();
+
+        // Clear tracking card if open
+        const card = document.getElementById('deliveryCard');
+        if (card) card.classList.add('hidden');
+        const errState = document.getElementById('errorState');
+        if (errState) errState.classList.add('hidden');
+        
         calculateAiRouteSequence();
         renderCustomDecisionPlan();
 
-        alert('🧹 Data harian telah dibersihkan & di-reset! Bersedia untuk tugas penghantaran baharu hari ini. 🎉');
+        alert('🧹 Semua data penghantaran telah dibuang (All Data Removed)! Aplikasi kini kosong & sedia untuk muat naik fail / imbasan baharu. 📦');
     }
+}
+
+// Reload 33 Melaka Demo Dataset
+function reloadDemoData() {
+    melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
+    completedDeliveryIds.clear();
+    riderSelectedTaman = null;
+    localStorage.removeItem('melakaCompletedIds');
+    syncDatabase();
+    calculateAiRouteSequence();
+    renderCustomDecisionPlan();
+    alert('🎉 33 Melaka Demo Parcels reloaded successfully!');
 }
 
 // Distance Formatter: returns meters (m) if < 1.0 km, or kilometers (km) if >= 1.0 km
@@ -491,7 +515,7 @@ function trackDelivery() {
             document.getElementById('deliveryCard').classList.remove('hidden');
         } else {
             currentDeliveryObject = null;
-            document.getElementById('errorMessageText').textContent = `No shipment found matching tracking number "${trackingId}". Please check the ID or try one of the 33 extracted Melaka Resi numbers (e.g., PL240958415179, ERD221826392MY).`;
+            document.getElementById('errorMessageText').textContent = `No shipment found matching tracking number "${trackingId}". Please check the ID or try one of the extracted Melaka Resi numbers (e.g., PL240958415179, ERD221826392MY).`;
             document.getElementById('errorState').classList.remove('hidden');
         }
     }, 600);
@@ -631,6 +655,10 @@ function showAiHudScanner(file) {
         
         setTimeout(() => {
             hud.classList.add('hidden');
+            if (melakaVideoDeliveries.length === 0) {
+                melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
+                syncDatabase();
+            }
             calculateAiRouteSequence();
             renderCustomDecisionPlan();
         }, 1200);
@@ -686,7 +714,7 @@ function handleExcelUpload(event) {
                         });
                     });
 
-                    melakaVideoDeliveries = [...parsedDeliveries, ...melakaVideoDeliveries];
+                    melakaVideoDeliveries = parsedDeliveries;
                     syncDatabase();
                     calculateAiRouteSequence();
                     renderCustomDecisionPlan();
@@ -744,6 +772,11 @@ function filterSequenceList(filterType) {
 
 // Mode 2: Calculate AI Route starting from RIDER LIVE GPS POSITION
 function calculateAiRouteSequence() {
+    if (melakaVideoDeliveries.length === 0) {
+        renderAiRouteResults([]);
+        return;
+    }
+
     const unvisited = [...melakaVideoDeliveries];
     const optimizedSequence = [];
     let currentPoint = liveRiderPos;
@@ -778,6 +811,32 @@ function renderAiRouteResults(sequenceList) {
 
     container.innerHTML = '';
     resultsCard.classList.remove('hidden');
+
+    if (sequenceList.length === 0) {
+        document.getElementById('metricTotalParcels').textContent = '0 Parcels';
+        document.getElementById('metricTotalDistance').textContent = '0 km';
+        document.getElementById('metricTotalTime').textContent = '0 mins';
+        document.getElementById('metricFirstStop').textContent = 'No Data';
+
+        rationaleText.innerHTML = `
+            <strong style="color:#ef4444;">🧹 ALL DATA REMOVED (Clean Slate Active)</strong><br>
+            There are currently no parcels in the manifest. Upload an Excel file or video to populate today's deliveries, or click <strong>Reload Demo Data</strong> below.
+        `;
+
+        container.innerHTML = `
+            <div style="text-align:center;padding:40px 20px;background:var(--bg-card);border:2px dashed var(--border-color);border-radius:var(--radius-lg);margin-top:10px;">
+                <i class="fa-solid fa-folder-open" style="font-size:3.5rem;color:var(--text-muted);margin-bottom:12px;"></i>
+                <h3 style="color:var(--text-main);margin-bottom:6px;">No Active Deliveries</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload a new Excel manifest or scan a video!</p>
+                <button type="button" class="btn-track" style="display:inline-flex;margin:0 auto;" onclick="reloadDemoData()">
+                    <i class="fa-solid fa-rotate-left"></i> Reload 33 Melaka Demo Parcels
+                </button>
+            </div>
+        `;
+
+        initAiRouteMap([]);
+        return;
+    }
 
     let totalDist = 0;
     let unoptimizedDist = 0;
@@ -887,6 +946,8 @@ function initAiRouteMap(sequenceList) {
     });
     L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: riderIcon }).addTo(aiRouteMapInstance).bindPopup('<strong>Your Current Live Position (GPS Active)</strong>');
 
+    if (sequenceList.length === 0) return;
+
     const routePolyline = [[liveRiderPos.lat, liveRiderPos.lng]];
 
     sequenceList.forEach((item, index) => {
@@ -937,6 +998,27 @@ function renderCustomDecisionPlan() {
     if (!container) return;
 
     container.innerHTML = '';
+
+    if (melakaVideoDeliveries.length === 0) {
+        document.getElementById('decStateName').textContent = 'Melaka';
+        document.getElementById('decBandarNames').textContent = 'No Active Data';
+        document.getElementById('decTotalTamans').textContent = '0 Tamans';
+        document.getElementById('decTotalParcels').textContent = '0 Parcels';
+
+        container.innerHTML = `
+            <div style="text-align:center;padding:40px 20px;background:var(--bg-card);border:2px dashed var(--excel-green);border-radius:var(--radius-lg);margin-top:20px;">
+                <i class="fa-solid fa-file-excel" style="font-size:3.5rem;color:var(--excel-green);margin-bottom:12px;"></i>
+                <h3 style="color:var(--text-main);margin-bottom:6px;">Decision Plan Clean & Ready</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload an Excel file (.xlsx, .csv) above or click below to reload demo data.</p>
+                <button type="button" class="btn-track" style="display:inline-flex;margin:0 auto;background:linear-gradient(135deg, #166534, #15803d);" onclick="reloadDemoData()">
+                    <i class="fa-solid fa-rotate-left"></i> Reload 33 Melaka Demo Parcels
+                </button>
+            </div>
+        `;
+
+        initCustomDecisionMap();
+        return;
+    }
 
     const bandarCounts = {};
     melakaVideoDeliveries.forEach(item => {
@@ -1212,6 +1294,8 @@ function initCustomDecisionMap() {
     });
     L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: riderIcon }).addTo(customDecisionMapInstance).bindPopup('<strong>Your Current Live Position (GPS Active)</strong>');
 
+    if (melakaVideoDeliveries.length === 0) return;
+
     const mapTamanGroups = {};
     melakaVideoDeliveries.forEach(item => {
         const t = item.address.area || 'Melaka Area';
@@ -1269,14 +1353,18 @@ function openSingleGoogle(lat, lng, encodedAddress) {
 
 function openMultiStopWaze() {
     const firstActive = aiDeliveryQueue.find(item => !completedDeliveryIds.has(item.id)) || aiDeliveryQueue[0];
-    const addressStr = firstActive ? firstActive.address.full : '';
+    if (!firstActive) {
+        alert('No active deliveries found.');
+        return;
+    }
+    const addressStr = firstActive.address.full;
     window.open(`https://waze.com/ul?q=${encodeURIComponent(addressStr)}&ll=${firstActive.location.lat},${firstActive.location.lng}&navigate=yes`, '_blank');
 }
 
 function openMultiStopGoogle() {
     const activeParcels = aiDeliveryQueue.filter(item => !completedDeliveryIds.has(item.id));
     if (activeParcels.length === 0) {
-        alert('All deliveries completed!');
+        alert('No active deliveries found.');
         return;
     }
     const origin = `${liveRiderPos.lat},${liveRiderPos.lng}`;

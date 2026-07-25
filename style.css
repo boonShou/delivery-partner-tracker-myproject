@@ -401,6 +401,25 @@ body.dark-theme .btn-reset-daily {
     border-color: #dc2626;
 }
 
+/* Reload Demo Data Button */
+.btn-reload-demo {
+    background: #dbeafe;
+    color: #1e40af;
+    border-color: #93c5fd;
+}
+
+body.dark-theme .btn-reload-demo {
+    background: #1e3a8a;
+    color: #bfdbfe;
+    border-color: #1d4ed8;
+}
+
+.btn-reload-demo:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+}
+
 /* Live Distance & Bandar Badges */
 .distance-badge {
     display: inline-flex;
