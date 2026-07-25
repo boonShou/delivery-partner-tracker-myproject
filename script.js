@@ -364,18 +364,37 @@ function centerOnRiderLocation(mapType) {
     }
 }
 
-// Reset & Clear All Data Engine (Persists Clean Empty State Across Page Refreshes)
+// Daily Reset Engine for Everyday Rider Operations
 function resetDailyData() {
-    const confirmReset = confirm('🧹 Adakah anda pasti untuk BUANG SEMUA DATA (Remove All Data)?\n\n- Semua rekod parcel harian akan dipadamkan secara KEKAL.\n- Data kekal KOSONG walaupun selepas refresh browser!');
-    
-    if (confirmReset) {
+    const choice = prompt(
+        "🌅 RESET DATA HARI BAHARU (Everyday Delivery Reset)\n\n" +
+        "Sila pilih tindakan untuk tugas hari ini:\n" +
+        "1 = Reset Status Selesai (Kekalkan alamat, di-reset ke Pending)\n" +
+        "2 = Padam Semua Data (Kosongkan aplikasi untuk upload manifest baharu)\n\n" +
+        "Masukkan angka 1 atau 2:",
+        "2"
+    );
+
+    if (choice === "1") {
+        completedDeliveryIds.clear();
+        riderSelectedTaman = null;
+        localStorage.removeItem('melakaCompletedIds');
+        
+        melakaVideoDeliveries.forEach(item => {
+            item.status = 'Pending';
+        });
+
+        syncDatabase();
+        calculateAiRouteSequence();
+        renderCustomDecisionPlan();
+        alert("🔄 Status tugasan harian telah di-reset ke Pending! Semua alamat dikekalkan untuk tugas hari ini. 📦");
+    } else if (choice === "2") {
         melakaVideoDeliveries = [];
         aiDeliveryQueue = [];
         completedDeliveryIds.clear();
         riderSelectedTaman = null;
         currentDeliveryObject = null;
-        
-        // Save empty state to localStorage so it stays empty on page refresh!
+
         localStorage.setItem('parcelManifestData', '[]');
         localStorage.removeItem('melakaCompletedIds');
         syncDatabase();
@@ -384,11 +403,10 @@ function resetDailyData() {
         if (card) card.classList.add('hidden');
         const errState = document.getElementById('errorState');
         if (errState) errState.classList.add('hidden');
-        
+
         calculateAiRouteSequence();
         renderCustomDecisionPlan();
-
-        alert('🧹 Semua data penghantaran telah dibuang (Clean Slate Saved)! Aplikasi kekal kosong walaupun selepas refresh browser. 📦');
+        alert("🧹 Data penghantaran telah dikosongkan sepenuhnya! Aplikasi sedia untuk manifest baharu hari ini. 🚀");
     }
 }
 
