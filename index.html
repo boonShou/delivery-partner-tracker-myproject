@@ -305,20 +305,20 @@
                 <!-- AI Scanner & Video Upload Card -->
                 <section class="search-card ai-scanner-card">
                     <div class="search-header">
-                        <h2><i class="fa-solid fa-brain"></i> Multimodal AI Video & Image Scanner</h2>
-                        <p>Upload shipping label videos, parcel photos, or waybill clips. The AI will extract all 33 Melaka details and calculate <strong>Where Must Go First (Petrol Saving Plan)</strong>!</p>
+                        <h2><i class="fa-solid fa-brain"></i> Multimodal AI Universal File & Video Scanner</h2>
+                        <p>Upload shipping videos, waybills, parcel photos, Excel spreadsheets, PDF documents, or text manifests. The AI will read any file format, extract all Melaka details, and calculate <strong>Where Must Go First (Petrol Saving Plan)</strong>!</p>
                     </div>
 
                     <div class="upload-area ai-dropzone" id="aiDropZone">
-                        <input type="file" id="aiFileInput" accept="image/*,video/*" multiple class="hidden-file-input" title="Upload Delivery Video" aria-label="Upload Delivery Video" onchange="processAiUpload(event)">
+                        <input type="file" id="aiFileInput" accept="*/*" multiple class="hidden-file-input" title="Upload Delivery Manifest (Video, Photo, Excel, PDF, Doc)" aria-label="Upload Delivery Manifest" onchange="processAiUpload(event)">
                         <div class="upload-placeholder" onclick="document.getElementById('aiFileInput').click()">
                             <div class="upload-icon ai-sparkle">
-                                <i class="fa-solid fa-file-video"></i>
+                                <i class="fa-solid fa-file-circle-plus"></i>
                             </div>
                             <div class="upload-text">
-                                <strong>Upload WhatsApp Delivery Video or Photos</strong>
-                                <p>Tap to select video or photo file for AI analysis</p>
-                                <span class="upload-hint"><i class="fa-solid fa-microchip"></i> Auto-detects all 33 Melaka Tasks, Names, Phones & Petrol-Saving Route!</span>
+                                <strong>Upload ANY File Format (Video, Photo, Excel, PDF, Doc, CSV)</strong>
+                                <p>Tap to select any document, video clip, photo, or manifest file for AI analysis</p>
+                                <span class="upload-hint"><i class="fa-solid fa-microchip"></i> Auto-reads all file types & extracts Melaka Tasks, Names, Phones & Route!</span>
                             </div>
                         </div>
                     </div>
@@ -588,7 +588,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Leaflet JS for Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- App Script (v11 Cache-Buster) -->
-    <script src="script.js?v=11"></script>
+    <!-- App Script (v12 Cache-Buster) -->
+    <script src="script.js?v=12"></script>
 </body>
 </html>

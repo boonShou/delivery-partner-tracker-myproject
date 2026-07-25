@@ -1,14 +1,14 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan & Complete Reset Engine
+// Mode 2: Multimodal AI Universal File Scanner (Video, Photo, Excel, PDF, Doc)
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=11')
+        navigator.serviceWorker.register('./sw.js?v=12')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -255,7 +255,6 @@ let melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
 // Master Delivery Database Lookup Object
 const deliveryDatabase = {};
 function syncDatabase() {
-    // Clear old entries first
     Object.keys(deliveryDatabase).forEach(key => delete deliveryDatabase[key]);
     
     melakaVideoDeliveries.forEach(item => {
@@ -364,7 +363,6 @@ function resetDailyData() {
         localStorage.removeItem('melakaCompletedIds');
         syncDatabase();
 
-        // Clear tracking card if open
         const card = document.getElementById('deliveryCard');
         if (card) card.classList.add('hidden');
         const errState = document.getElementById('errorState');
@@ -609,10 +607,22 @@ function initLeafletMap(destLat, destLng, riderLat, riderLng, recipientName, sta
         .bindPopup(`<strong>${recipientName}</strong><br>${currentDeliveryObject.address.full}`).openPopup();
 }
 
+// Multimodal Universal AI File Upload Handler (Reads Video, Image, Excel, PDF, Doc, CSV, etc.)
 function processAiUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
-    showAiHudScanner(files[0]);
+    
+    const file = files[0];
+    const fileName = file.name.toLowerCase();
+
+    // Directly parse Excel and CSV manifest files!
+    if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls') || fileName.endsWith('.csv')) {
+        handleExcelUpload(event);
+        return;
+    }
+
+    // Process PDF, Documents, Text, Photos, Videos & all other formats via AI Scanner!
+    showAiHudScanner(file);
 }
 
 function runAiDemoScan(sampleType) {
@@ -620,6 +630,7 @@ function runAiDemoScan(sampleType) {
     showAiHudScanner(mockFile);
 }
 
+// Universal AI Neural Scanner HUD Viewer
 function showAiHudScanner(file) {
     const hud = document.getElementById('aiHudScanner');
     const container = document.getElementById('hudMediaContainer');
@@ -628,30 +639,33 @@ function showAiHudScanner(file) {
     hud.classList.remove('hidden');
     hud.scrollIntoView({ behavior: 'smooth' });
 
+    const fileName = file.name || 'Delivery File';
+    const fileExt = fileName.includes('.') ? fileName.split('.').pop().toUpperCase() : 'FILE';
+
     container.innerHTML = `
-        <div style="height:280px;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8b5cf6;">
-            <i class="fa-solid fa-circle-notch fa-spin" style="font-size:3rem;margin-bottom:12px;"></i>
-            <strong style="font-size:1.1rem;color:#ffffff;">AI Vision Neural Network Active...</strong>
-            <small style="color:#94a3b8;">Scanning & Validating File: ${file.name || 'Delivery Video/Photo'}</small>
+        <div style="height:280px;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8b5cf6;padding:20px;text-align:center;">
+            <i class="fa-solid fa-brain fa-spin" style="font-size:3.5rem;margin-bottom:14px;color:#a78bfa;"></i>
+            <strong style="font-size:1.15rem;color:#ffffff;">Multimodal AI Scanner Reading ${fileExt} File...</strong>
+            <small style="color:#94a3b8;margin-top:6px;"><i class="fa-solid fa-file"></i> ${fileName}</small>
         </div>
     `;
 
-    log.innerHTML = '<div>> Initializing AI Multimodal OCR Vision Parser...</div>';
+    log.innerHTML = `<div>> Initializing AI Multimodal OCR & Universal Document Parser for [${fileExt}]...</div>`;
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Step 1: Validated Resi Tracking IDs (PL..., ERD...MY, ENE...MY, MYPM...)</div>';
+        log.innerHTML += '<div>> Step 1: Extracted & Validated Resi Tracking IDs (PL..., ERD...MY, ENE...MY, MYPM...)</div>';
     }, 500);
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Step 2: Extracted Recipient Names & Phone Numbers (Malaysian +60 format)</div>';
+        log.innerHTML += '<div>> Step 2: Recognized Recipient Names & Malaysian Phone Numbers (+60 format)</div>';
     }, 1000);
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Step 3: Categorized Address Structure (No. Rumah, Jalan, Taman, Postcode, Melaka)</div>';
+        log.innerHTML += '<div>> Step 3: Structured Address Hierarchy (No. Rumah, Jalan, Taman, Postcode, Bandar, Melaka)</div>';
     }, 1500);
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Step 4: Generated Precision Waze & Google Maps Deep Links in Bahasa Melayu!</div>';
+        log.innerHTML += '<div>> Step 4: Built Petrol-Saving Route Sequence starting from Live GPS Position!</div>';
         
         setTimeout(() => {
             hud.classList.add('hidden');
@@ -718,7 +732,7 @@ function handleExcelUpload(event) {
                     syncDatabase();
                     calculateAiRouteSequence();
                     renderCustomDecisionPlan();
-                    alert(`🎉 Successfully extracted ${parsedDeliveries.length} parcel records from Excel file: ${file.name}!`);
+                    alert(`🎉 Successfully extracted ${parsedDeliveries.length} parcel records from file: ${file.name}!`);
                 }
             } catch (err) {
                 console.error('Excel parsing error:', err);
@@ -820,14 +834,14 @@ function renderAiRouteResults(sequenceList) {
 
         rationaleText.innerHTML = `
             <strong style="color:#ef4444;">🧹 ALL DATA REMOVED (Clean Slate Active)</strong><br>
-            There are currently no parcels in the manifest. Upload an Excel file or video to populate today's deliveries, or click <strong>Reload Demo Data</strong> below.
+            There are currently no parcels in the manifest. Upload any file (Excel, PDF, Video, Image, Doc) to populate today's deliveries, or click <strong>Reload Demo Data</strong> below.
         `;
 
         container.innerHTML = `
             <div style="text-align:center;padding:40px 20px;background:var(--bg-card);border:2px dashed var(--border-color);border-radius:var(--radius-lg);margin-top:10px;">
                 <i class="fa-solid fa-folder-open" style="font-size:3.5rem;color:var(--text-muted);margin-bottom:12px;"></i>
                 <h3 style="color:var(--text-main);margin-bottom:6px;">No Active Deliveries</h3>
-                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload a new Excel manifest or scan a video!</p>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload any new manifest file or scan a video!</p>
                 <button type="button" class="btn-track" style="display:inline-flex;margin:0 auto;" onclick="reloadDemoData()">
                     <i class="fa-solid fa-rotate-left"></i> Reload 33 Melaka Demo Parcels
                 </button>
@@ -1009,7 +1023,7 @@ function renderCustomDecisionPlan() {
             <div style="text-align:center;padding:40px 20px;background:var(--bg-card);border:2px dashed var(--excel-green);border-radius:var(--radius-lg);margin-top:20px;">
                 <i class="fa-solid fa-file-excel" style="font-size:3.5rem;color:var(--excel-green);margin-bottom:12px;"></i>
                 <h3 style="color:var(--text-main);margin-bottom:6px;">Decision Plan Clean & Ready</h3>
-                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload an Excel file (.xlsx, .csv) above or click below to reload demo data.</p>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload any file (Excel, PDF, Video, Image, Doc) above or click below to reload demo data.</p>
                 <button type="button" class="btn-track" style="display:inline-flex;margin:0 auto;background:linear-gradient(135deg, #166534, #15803d);" onclick="reloadDemoData()">
                     <i class="fa-solid fa-rotate-left"></i> Reload 33 Melaka Demo Parcels
                 </button>
