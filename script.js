@@ -770,9 +770,28 @@ function handleExcelUpload(event) {
                         let state = exState || parsed.state;
                         let postcode = exPostcode || parsed.postcode;
 
+                        // Expand abbreviations on explicit columns too
+                        const expandAbbr = (str) => {
+                            return str
+                                .replace(/\bJLN\b/gi, 'Jalan')
+                                .replace(/\bJln\b/g, 'Jalan')
+                                .replace(/\bTMN\b/gi, 'Taman')
+                                .replace(/\bTmn\b/g, 'Taman')
+                                .replace(/\bBKT\b/gi, 'Bukit')
+                                .replace(/\bBkt\b/g, 'Bukit')
+                                .replace(/\bSEK\b/gi, 'Seksyen')
+                                .replace(/\bLRG\b/gi, 'Lorong');
+                        };
+
+                        house = expandAbbr(house);
+                        street = expandAbbr(street);
+                        area = expandAbbr(area);
+
                         // Normalize casing for explicitly extracted columns to ensure correct grouping
                         const toTitleCase = (str) => {
                             return str.replace(/\w\S*/g, (txt) => {
+                                // Keep known acronyms fully capitalized
+                                if (/^(BKD|OZ|SI|TK|MY)$/i.test(txt)) return txt.toUpperCase();
                                 return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
                             }).replace(/\b(And|Or|Bin|Binti)\b/gi, match => match.toLowerCase());
                         };
