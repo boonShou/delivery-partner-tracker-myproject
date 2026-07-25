@@ -702,6 +702,23 @@ function showAiHudScanner(file) {
 // Excel (.xlsx, .csv) File Upload with Smart Malaysian Address Component Extraction
 // Handles real format: "2, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450, Bukit Katil, Melaka Tengah, Bukit Katil, MY"
 // Also handles abbreviations: JLN=Jalan, TMN=Taman, BKT=Bukit, BKD=street prefix
+function showGeocodingUI() {
+    let overlay = document.getElementById('geocodingOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'geocodingOverlay';
+        overlay.innerHTML = '<i class="fa-solid fa-satellite-dish fa-fade"></i> Locating Parcels via GPS...';
+        overlay.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:12px 24px;border-radius:30px;z-index:9999;font-weight:600;box-shadow:0 10px 25px rgba(37,99,235,0.4);font-size:0.9rem;display:flex;gap:8px;align-items:center;';
+        document.body.appendChild(overlay);
+    }
+    overlay.style.display = 'flex';
+}
+
+function hideGeocodingUI() {
+    const overlay = document.getElementById('geocodingOverlay');
+    if (overlay) overlay.style.display = 'none';
+}
+
 function handleExcelUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -711,7 +728,7 @@ function handleExcelUpload(event) {
 
     if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls') || fileName.endsWith('.csv')) {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = async (e) => {
             try {
                 const data = e.target.result;
                 const workbook = XLSX.read(data, { type: 'binary' });
@@ -720,8 +737,12 @@ function handleExcelUpload(event) {
                 const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
                 if (jsonRows.length > 0) {
+                    showGeocodingUI();
                     const parsedDeliveries = [];
-                    jsonRows.forEach((row, idx) => {
+                    
+                    for (let idx = 0; idx < jsonRows.length; idx++) {
+                        const row = jsonRows[idx];
+                        
                         // Flexible column name matching for Tracking ID
                         const trackingId = String(
                             row['Tracking ID'] || row['No. Resi'] || row['Resi'] || row['ID'] || row['TrackingNo'] || `EXP${100000 + idx}`
@@ -804,6 +825,13 @@ function handleExcelUpload(event) {
 
                         const fullAddr = rawAddr || `${house}, ${street}, ${area}, ${postcode} ${bandar}, ${state}`;
 
+                        // Fetch real GPS coordinates via Nominatim
+                        const centerCoord = await geocodeTaman(area, bandar, state);
+                        
+                        // Add a tiny random scatter (approx 10-50 meters) so pins in the same Taman don't perfectly overlap
+                        const scatterLat = (Math.random() - 0.5) * 0.0005;
+                        const scatterLng = (Math.random() - 0.5) * 0.0005;
+
                         parsedDeliveries.push({
                             id: trackingId,
                             recipient: { name: recipientName, phone: phone },
@@ -816,20 +844,22 @@ function handleExcelUpload(event) {
                                 postcodeCity: `${postcode} ${bandar}`,
                                 full: fullAddr
                             },
-                            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: area },
+                            location: { lat: centerCoord.lat + scatterLat, lng: centerCoord.lng + scatterLng, name: area },
                             status: 'Pending',
                             estDelivery: 'Scheduled Delivery'
                         });
-                    });
+                    }
 
                     melakaVideoDeliveries = parsedDeliveries;
                     localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
                     syncDatabase();
                     calculateAiRouteSequence();
                     renderCustomDecisionPlan();
+                    hideGeocodingUI();
                     alert(`🎉 Successfully extracted & saved ${parsedDeliveries.length} parcel records from file: ${file.name}!`);
                 }
             } catch (err) {
+                hideGeocodingUI();
                 console.error('Excel parsing error:', err);
                 showAiHudScanner(file);
             }
@@ -984,6 +1014,57 @@ function extractMalaysianAddress(rawAddr) {
     state = toTitleCase(state);
 
     return { house, street, area, bandar, postcode, state };
+}
+
+const geocodingCache = {
+    // Pre-populate some known Melaka Tamans to save API calls and ensure instant loading
+    "Taman Puncak Bukit Katil": { lat: 2.2281, lng: 102.3152 },
+    "Taman Bukit Katil Damai": { lat: 2.2312, lng: 102.3095 },
+    "Taman Bukit Katil Damai 2": { lat: 2.2305, lng: 102.3102 },
+    "Ozana Villas": { lat: 2.2452, lng: 102.3025 },
+    "Ozana Impian": { lat: 2.2461, lng: 102.3011 },
+    "Taman Saujana Permai": { lat: 2.2392, lng: 102.3135 },
+    "Taman Saujana Indah": { lat: 2.2381, lng: 102.3112 }
+};
+
+async function geocodeTaman(area, bandar, state) {
+    if (area === 'Kawasan -' || !area) return { lat: 2.2350, lng: 102.3100 }; // Default fallback
+    
+    // Check cache first
+    if (geocodingCache[area]) return geocodingCache[area];
+    
+    // Build query string (Taman + Bandar + State)
+    const query = `${area}, ${bandar}, ${state}, Malaysia`;
+    
+    try {
+        console.log(`Geocoding API Request for: ${query}`);
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`, {
+            headers: {
+                'Accept-Language': 'en'
+            }
+        });
+        const data = await response.json();
+        
+        if (data && data.length > 0) {
+            const result = {
+                lat: parseFloat(data[0].lat),
+                lng: parseFloat(data[0].lon)
+            };
+            geocodingCache[area] = result;
+            
+            // Respect Nominatim rate limits: 1 request per second
+            await new Promise(resolve => setTimeout(resolve, 1100));
+            return result;
+        } else {
+            console.warn(`Geocoding failed for: ${query}, falling back to mock.`);
+            geocodingCache[area] = { lat: 2.2350, lng: 102.3100 }; // Fallback
+            await new Promise(resolve => setTimeout(resolve, 1100));
+            return geocodingCache[area];
+        }
+    } catch (err) {
+        console.error("Geocoding Error:", err);
+        return { lat: 2.2350, lng: 102.3100 };
+    }
 }
 
 function downloadSampleCsv() {
@@ -1742,7 +1823,7 @@ function closeMediaModal() {
 }
 
 // Plain Text Manifest Parser Engine for WhatsApp / SMS / Notes
-function processPlainTextManifest() {
+async function processPlainTextManifest() {
     const textarea = document.getElementById('plainTextManifestInput');
     const text = textarea ? textarea.value.trim() : '';
 
@@ -1752,7 +1833,9 @@ function processPlainTextManifest() {
         return;
     }
 
-    const parsed = parseRawTextToDeliveries(text);
+    showGeocodingUI();
+    const parsed = await parseRawTextToDeliveries(text);
+    hideGeocodingUI();
     if (parsed.length > 0) {
         melakaVideoDeliveries = parsed;
         localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
@@ -1765,7 +1848,7 @@ function processPlainTextManifest() {
     }
 }
 
-function processPlainTextManifestMode3() {
+async function processPlainTextManifestMode3() {
     const textarea = document.getElementById('plainTextManifestInputMode3');
     const text = textarea ? textarea.value.trim() : '';
 
@@ -1775,7 +1858,9 @@ function processPlainTextManifestMode3() {
         return;
     }
 
-    const parsed = parseRawTextToDeliveries(text);
+    showGeocodingUI();
+    const parsed = await parseRawTextToDeliveries(text);
+    hideGeocodingUI();
     if (parsed.length > 0) {
         melakaVideoDeliveries = parsed;
         localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
@@ -1788,11 +1873,12 @@ function processPlainTextManifestMode3() {
     }
 }
 
-function parseRawTextToDeliveries(text) {
+async function parseRawTextToDeliveries(text) {
     const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
     const parsedDeliveries = [];
 
-    lines.forEach((line, idx) => {
+    for (let idx = 0; idx < lines.length; idx++) {
+        const line = lines[idx];
         let cleanLine = line.trim();
 
         // Remove leading line number: "1. " or "1) " or "1 - "
@@ -1836,6 +1922,13 @@ function parseRawTextToDeliveries(text) {
         // Use the shared Malaysian Address Intelligence Parser
         const parsed = extractMalaysianAddress(addressPart);
 
+        // Fetch real GPS coordinates via Nominatim
+        const centerCoord = await geocodeTaman(parsed.area, parsed.bandar, parsed.state);
+        
+        // Add a tiny random scatter
+        const scatterLat = (Math.random() - 0.5) * 0.0005;
+        const scatterLng = (Math.random() - 0.5) * 0.0005;
+
         parsedDeliveries.push({
             id: trackingId,
             recipient: { name: name, phone: phone },
@@ -1848,11 +1941,11 @@ function parseRawTextToDeliveries(text) {
                 postcodeCity: `${parsed.postcode} ${parsed.bandar}`,
                 full: addressPart
             },
-            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: parsed.area },
+            location: { lat: centerCoord.lat + scatterLat, lng: centerCoord.lng + scatterLng, name: parsed.area },
             status: 'Pending',
             estDelivery: 'Scheduled Delivery'
         });
-    });
+    }
 
     return parsedDeliveries;
 }
