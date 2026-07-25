@@ -69,8 +69,8 @@
                     <div class="search-box-wrapper">
                         <div class="search-input-group">
                             <i class="fa-solid fa-barcode search-icon"></i>
-                            <input type="text" id="trackingInput" placeholder="e.g. TRK123456, MY987654321..." autocomplete="off" spellcheck="false" />
-                            <button type="button" class="btn-clear" id="btnClearInput" title="Clear input" style="display: none;">
+                            <input type="text" id="trackingInput" placeholder="e.g. PL240958415179, ERD221826392MY..." autocomplete="off" spellcheck="false" />
+                            <button type="button" class="btn-clear hidden" id="btnClearInput" title="Clear input" aria-label="Clear input">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -82,16 +82,16 @@
 
                     <!-- Sample Quick IDs -->
                     <div class="quick-samples">
-                        <span class="sample-label"><i class="fa-solid fa-lightbulb"></i> Try Sample IDs:</span>
-                        <button class="sample-chip" onclick="quickTrack('TRK123456')">TRK123456 (Selangor)</button>
-                        <button class="sample-chip" onclick="quickTrack('TRK789012')">TRK789012 (KL - Delivered)</button>
-                        <button class="sample-chip" onclick="quickTrack('TRK456789')">TRK456789 (Penang)</button>
-                        <button class="sample-chip" onclick="quickTrack('MY987654321')">MY987654321 (Johor - Out for Delivery)</button>
+                        <span class="sample-label"><i class="fa-solid fa-lightbulb"></i> Try Video Extracted Melaka IDs:</span>
+                        <button class="sample-chip" onclick="quickTrack('PL240958415179')">PL240958415179 (Puncak Katil)</button>
+                        <button class="sample-chip" onclick="quickTrack('ERD221826392MY')">ERD221826392MY (Katil Damai)</button>
+                        <button class="sample-chip" onclick="quickTrack('PL198825371217')">PL198825371217 (Ozana)</button>
+                        <button class="sample-chip" onclick="quickTrack('ENE182623705MY')">ENE182623705MY (Saujana)</button>
                     </div>
                 </section>
 
                 <!-- Skeleton Loader -->
-                <div id="loadingState" class="loading-container" style="display: none;">
+                <div id="loadingState" class="loading-container hidden">
                     <div class="skeleton-card">
                         <div class="skeleton-line title"></div>
                         <div class="skeleton-grid">
@@ -106,7 +106,7 @@
                 </div>
 
                 <!-- Error Message State -->
-                <div id="errorState" class="error-card" style="display: none;">
+                <div id="errorState" class="error-card hidden">
                     <div class="error-icon">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
@@ -114,21 +114,21 @@
                         <h3>Tracking ID Not Found</h3>
                         <p id="errorMessageText">The No. Resi number entered could not be found in our delivery database. Please verify the code and try again.</p>
                         <div class="error-actions">
-                            <button class="btn-secondary" onclick="quickTrack('TRK123456')">
-                                <i class="fa-solid fa-arrow-rotate-left"></i> Try Demo Sample ID
+                            <button class="btn-secondary" onclick="quickTrack('PL240958415179')">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> Try Melaka Sample ID
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Single Delivery Result Card -->
-                <div id="deliveryCard" class="delivery-result-card" style="display: none;">
+                <div id="deliveryCard" class="delivery-result-card hidden">
                     
                     <!-- Status Bar Header -->
                     <div class="result-header">
                         <div class="result-id-group">
                             <span class="id-label">Tracking No. (Resi)</span>
-                            <h2 class="id-value" id="resTrackingId">TRK123456</h2>
+                            <h2 class="id-value" id="resTrackingId">PL240958415179</h2>
                         </div>
                         <div class="status-badge-container">
                             <span id="statusBadge" class="status-badge status-in-transit">
@@ -255,7 +255,7 @@
                         </div>
 
                         <div class="upload-area" id="dropZone">
-                            <input type="file" id="mediaFileInput" accept="image/*,video/*" multiple style="display: none;" onchange="handleMediaSelect(event)">
+                            <input type="file" id="mediaFileInput" accept="image/*,video/*" multiple class="hidden-file-input" onchange="handleMediaSelect(event)">
                             <div class="upload-placeholder" onclick="document.getElementById('mediaFileInput').click()">
                                 <div class="upload-icon">
                                     <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -277,70 +277,65 @@
             </div>
 
             <!-- ================= MODE 2: AI VIDEO/IMAGE ROUTE OPTIMIZER ================= -->
-            <div id="sectionAiRoute" class="tab-content" style="display: none;">
+            <div id="sectionAiRoute" class="tab-content hidden">
                 
                 <!-- AI Scanner & Video Upload Card -->
                 <section class="search-card ai-scanner-card">
                     <div class="search-header">
                         <h2><i class="fa-solid fa-brain"></i> Multimodal AI Video & Image Scanner</h2>
-                        <p>Upload shipping label videos, parcel photos, or waybill clips. The AI will extract all details and calculate <strong>Where Must Go First</strong>!</p>
+                        <p>Upload shipping label videos, parcel photos, or waybill clips. The AI will extract all 33 Melaka details and calculate <strong>Where Must Go First (Petrol Saving Plan)</strong>!</p>
                     </div>
 
                     <div class="upload-area ai-dropzone" id="aiDropZone">
-                        <input type="file" id="aiFileInput" accept="image/*,video/*" multiple style="display: none;" onchange="processAiUpload(event)">
+                        <input type="file" id="aiFileInput" accept="image/*,video/*" multiple class="hidden-file-input" onchange="processAiUpload(event)">
                         <div class="upload-placeholder" onclick="document.getElementById('aiFileInput').click()">
                             <div class="upload-icon ai-sparkle">
                                 <i class="fa-solid fa-file-video"></i>
                             </div>
                             <div class="upload-text">
-                                <strong>Upload Parcel Video or Shipping Label Photos</strong>
+                                <strong>Upload WhatsApp Delivery Video or Photos</strong>
                                 <p>Click to browse or drop videos/images here for instant AI computer vision extraction</p>
-                                <span class="upload-hint"><i class="fa-solid fa-microchip"></i> Auto-detects Tracking ID, Name, Phone, Address & Priority Order!</span>
+                                <span class="upload-hint"><i class="fa-solid fa-microchip"></i> Auto-detects all 33 Melaka Tasks, Names, Phones & Petrol-Saving Route!</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Demo Pre-Loaded Video / Photo AI Scan Action -->
                     <div class="ai-demo-bar">
-                        <span><i class="fa-solid fa-bolt"></i> Quick AI Demo Samples:</span>
+                        <span><i class="fa-solid fa-bolt"></i> Quick AI Scan Action:</span>
                         <button class="btn-demo-ai" onclick="runAiDemoScan('sample1')">
-                            <i class="fa-solid fa-play"></i> Scan Video 1 (Subang Express)
-                        </button>
-                        <button class="btn-demo-ai" onclick="runAiDemoScan('sample2')">
-                            <i class="fa-solid fa-play"></i> Scan Video 2 (Kajang & Subang Run)
+                            <i class="fa-solid fa-play"></i> Scan WhatsApp Video (33 Melaka Deliveries)
                         </button>
                     </div>
                 </section>
 
-                <!-- AI Video Scanner Live HUD Inspector (Visible during scanning) -->
-                <div id="aiHudScanner" class="ai-hud-card" style="display: none;">
+                <!-- AI Video Scanner Live HUD Inspector -->
+                <div id="aiHudScanner" class="ai-hud-card hidden">
                     <div class="hud-header">
                         <span class="hud-status-pulse"><i class="fa-solid fa-spinner fa-spin"></i> AI Vision Processing Video Stream...</span>
-                        <span class="hud-badge">Frame 120 / OCR Active</span>
+                        <span class="hud-badge">Frame 130 / OCR Active</span>
                     </div>
 
                     <div class="hud-viewport">
                         <div class="hud-media-container" id="hudMediaContainer">
-                            <!-- Video / Canvas injected here -->
+                            <!-- Injected by JS -->
                         </div>
                         <div class="hud-scanner-line"></div>
                         <div class="hud-bounding-box box-barcode">
-                            <span>[BARCODE DETECTED: TRK123456]</span>
+                            <span>[RESI DETECTED: PL240958415179]</span>
                         </div>
                         <div class="hud-bounding-box box-address">
-                            <span>[ADDRESS DETECTED: Selangor, Kajang]</span>
+                            <span>[ADDRESS DETECTED: Bukit Katil, Melaka]</span>
                         </div>
                     </div>
 
                     <div class="hud-log" id="hudLog">
                         <div>> Initializing AI Optical Neural Network...</div>
-                        <div>> Frame 45: Scanning barcodes & QR labels...</div>
-                        <div>> Frame 90: OCR text extraction successful! Extracting street address & phone number...</div>
                     </div>
                 </div>
 
                 <!-- AI Extracted Parcels & Smart Priority Route ("Where Must Go First") -->
-                <div id="aiRouteResults" class="delivery-result-card" style="display: none;">
+                <div id="aiRouteResults" class="delivery-result-card hidden">
                     
                     <!-- AI Route Header & Summary Metrics -->
                     <div class="ai-route-header-card">
@@ -359,8 +354,8 @@
                             <div class="metric-card">
                                 <span class="metric-icon"><i class="fa-solid fa-boxes-packing"></i></span>
                                 <div>
-                                    <strong id="metricTotalParcels">0 Parcels</strong>
-                                    <small>In Delivery Queue</small>
+                                    <strong id="metricTotalParcels">33 Parcels</strong>
+                                    <small>Extracted from Video</small>
                                 </div>
                             </div>
                             <div class="metric-card">
@@ -371,10 +366,10 @@
                                 </div>
                             </div>
                             <div class="metric-card">
-                                <span class="metric-icon"><i class="fa-solid fa-stopwatch"></i></span>
+                                <span class="metric-icon"><i class="fa-solid fa-gas-pump"></i></span>
                                 <div>
                                     <strong id="metricTotalTime">0 mins</strong>
-                                    <small>Est. Drive Time</small>
+                                    <small>Est. Driving Time</small>
                                 </div>
                             </div>
                             <div class="metric-card highlight">
@@ -391,10 +386,10 @@
                     <div class="ai-rationale-box">
                         <div class="rationale-header">
                             <i class="fa-solid fa-robot"></i>
-                            <h3>Why Stop #1 Was Chosen First (AI Rationale)</h3>
+                            <h3>Why Stop #1 Was Chosen First (Petrol-Saving AI Rationale)</h3>
                         </div>
                         <p id="aiRationaleText">
-                            Analyzing distance vectors, priority time windows, and traffic efficiency...
+                            Clustering 33 Melaka deliveries into neighborhood loops to eliminate cross-town backtracking...
                         </p>
                     </div>
 
@@ -402,14 +397,14 @@
                     <section class="info-section map-wrapper">
                         <div class="section-title">
                             <i class="fa-solid fa-map-location-dot"></i>
-                            <h3>Multi-Stop Route Map (Numbered Stops #1, #2, #3...)</h3>
+                            <h3>Multi-Stop Route Map (Numbered Melaka Stops #1 to #33)</h3>
                         </div>
 
                         <div class="map-container-box">
                             <div id="aiRouteMap" class="interactive-map"></div>
                             <div class="map-overlay-info">
-                                <span><i class="fa-solid fa-motorcycle color-blue"></i> Start (Rider Hub)</span>
-                                <span><i class="fa-solid fa-location-dot color-red"></i> Sequence Stops (#1, #2, #3...)</span>
+                                <span><i class="fa-solid fa-motorcycle color-blue"></i> Melaka Hub</span>
+                                <span><i class="fa-solid fa-location-dot color-red"></i> Sequence Stops (#1 to #33)</span>
                             </div>
                         </div>
 
@@ -419,7 +414,7 @@
                                 <i class="fa-brands fa-waze"></i>
                                 <div class="btn-nav-text">
                                     <strong>Start Multi-Stop Waze Route</strong>
-                                    <small>Navigates Stop #1 ➔ Stop #2 ➔ Stop #3</small>
+                                    <small>Navigates Stop #1 ➔ Stop #2 ➔ Stop #3...</small>
                                 </div>
                             </button>
 
@@ -427,7 +422,7 @@
                                 <i class="fa-solid fa-map-pin"></i>
                                 <div class="btn-nav-text">
                                     <strong>Start Multi-Stop Google Route</strong>
-                                    <small>Navigates Stop #1 ➔ Stop #2 ➔ Stop #3</small>
+                                    <small>Navigates Melaka Sequence Loop</small>
                                 </div>
                             </button>
                         </div>
@@ -437,11 +432,11 @@
                     <section class="info-section">
                         <div class="section-title">
                             <i class="fa-solid fa-list-ol"></i>
-                            <h3>Delivery Priority Order (Stop-by-Stop Breakdown)</h3>
+                            <h3>33 Delivery Priority Order (Petrol-Saving Sequence)</h3>
                         </div>
 
                         <div class="sequence-list-container" id="sequenceListContainer">
-                            <!-- Priority cards populated dynamically by JS -->
+                            <!-- Populated dynamically by JS -->
                         </div>
                     </section>
 
@@ -460,7 +455,9 @@
     <!-- Image / Video Lightbox Modal -->
     <div id="mediaModal" class="modal-backdrop" onclick="closeMediaModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeMediaModal()"><i class="fa-solid fa-xmark"></i></button>
+            <button class="modal-close" onclick="closeMediaModal()" title="Close Preview Modal" aria-label="Close Preview Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
             <div id="modalBody" class="modal-body"></div>
             <div id="modalCaption" class="modal-caption"></div>
         </div>
