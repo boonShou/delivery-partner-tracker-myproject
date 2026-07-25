@@ -1,14 +1,14 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan - Live GPS Distance Comparison Engine
+// Mode 3: Rider Own Decision Plan - "Go Here First" Selection Engine
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=9')
+        navigator.serviceWorker.register('./sw.js?v=10')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -279,6 +279,9 @@ let aiDeliveryQueue = [...melakaVideoDeliveries];
 let completedDeliveryIds = new Set(JSON.parse(localStorage.getItem('melakaCompletedIds') || '[]'));
 let activeListFilter = 'all';
 
+// Mode 3: Rider Chosen Destination Taman
+let riderSelectedTaman = null;
+
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
     initLiveClock();
@@ -348,6 +351,7 @@ function resetDailyData() {
     if (confirmReset) {
         localStorage.removeItem('melakaCompletedIds');
         completedDeliveryIds.clear();
+        riderSelectedTaman = null;
         
         melakaVideoDeliveries.forEach(item => {
             item.status = 'Pending';
@@ -910,7 +914,24 @@ function initAiRouteMap(sequenceList) {
     }
 }
 
-// Mode 3: Rider Own Decision Plan - Full Detailed Display & Distance Compare
+// Mode 3: Rider Choice Engine to Choose Destination
+function setRiderNextTaman(tamanName) {
+    riderSelectedTaman = tamanName;
+    renderCustomDecisionPlan();
+
+    const parcelsInTaman = melakaVideoDeliveries.filter(p => (p.address.area || 'General Area') === tamanName);
+    if (parcelsInTaman.length > 0) {
+        const avgLat = parcelsInTaman.reduce((sum, p) => sum + p.location.lat, 0) / parcelsInTaman.length;
+        const avgLng = parcelsInTaman.reduce((sum, p) => sum + p.location.lng, 0) / parcelsInTaman.length;
+        const first = parcelsInTaman[0];
+        const doneCount = parcelsInTaman.filter(p => completedDeliveryIds.has(p.id)).length;
+        const distKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, avgLat, avgLng);
+        
+        showTamanDistanceOnMap(tamanName, avgLat, avgLng, first.address.cityBandar || 'Melaka', formatDistanceString(distKm), doneCount, parcelsInTaman.length);
+    }
+}
+
+// Mode 3: Rider Own Decision Plan - Full Detailed Display & Rider Choice Engine
 function renderCustomDecisionPlan() {
     const container = document.getElementById('tamanBreakdownContainer');
     if (!container) return;
@@ -934,7 +955,13 @@ function renderCustomDecisionPlan() {
         tamanGroups[taman].push(item);
     });
 
-    const tamanNames = Object.keys(tamanGroups);
+    let tamanNames = Object.keys(tamanGroups);
+    
+    // Sort so rider's chosen destination is promoted to the VERY TOP (#1 Priority)!
+    if (riderSelectedTaman && tamanNames.includes(riderSelectedTaman)) {
+        tamanNames = [riderSelectedTaman, ...tamanNames.filter(t => t !== riderSelectedTaman)];
+    }
+
     document.getElementById('decTotalTamans').textContent = `${tamanNames.length} Tamans`;
     document.getElementById('decTotalParcels').textContent = `${melakaVideoDeliveries.length} Parcels`;
 
@@ -942,6 +969,7 @@ function renderCustomDecisionPlan() {
         const parcelsInTaman = tamanGroups[tamanName];
         const doneInTaman = parcelsInTaman.filter(p => completedDeliveryIds.has(p.id)).length;
         const totalInTaman = parcelsInTaman.length;
+        const isSelectedChoice = riderSelectedTaman === tamanName;
 
         const avgLat = parcelsInTaman.reduce((sum, p) => sum + p.location.lat, 0) / totalInTaman;
         const avgLng = parcelsInTaman.reduce((sum, p) => sum + p.location.lng, 0) / totalInTaman;
@@ -956,7 +984,7 @@ function renderCustomDecisionPlan() {
         });
 
         const card = document.createElement('div');
-        card.className = `taman-card ${doneInTaman === totalInTaman ? 'all-done' : ''}`;
+        card.className = `taman-card ${doneInTaman === totalInTaman ? 'all-done' : ''} ${isSelectedChoice ? 'is-rider-choice' : ''}`;
 
         let streetsHtml = '';
         Object.keys(streetGroups).forEach(streetName => {
@@ -1056,12 +1084,25 @@ function renderCustomDecisionPlan() {
         const safeTamanName = tamanName.replace(/'/g, "\\'");
         const safeBandarName = bandarName.replace(/'/g, "\\'");
 
+        const choiceButtonHtml = isSelectedChoice ? `
+            <button type="button" class="btn-primary-sm btn-selected-choice" title="Current Selected Next Destination">
+                <i class="fa-solid fa-crosshairs"></i> Chosen #1 Destination
+            </button>
+        ` : `
+            <button type="button" class="btn-primary-sm btn-set-next" onclick="setRiderNextTaman('${safeTamanName}')" title="Set this Taman as your #1 next destination to visit!">
+                <i class="fa-solid fa-bullseye"></i> Go Here First
+            </button>
+        `;
+
         card.innerHTML = `
             <div class="taman-card-header">
                 <div class="taman-title-group">
-                    <span class="taman-num-badge">#${idx + 1}</span>
+                    <span class="taman-num-badge ${isSelectedChoice ? 'choice-num-badge' : ''}">${isSelectedChoice ? '🎯' : '#' + (idx + 1)}</span>
                     <div>
-                        <h3><i class="fa-solid fa-building-user"></i> ${tamanName}</h3>
+                        <h3>
+                            <i class="fa-solid fa-building-user"></i> ${tamanName}
+                            ${isSelectedChoice ? '<span class="seq-first-tag"><i class="fa-solid fa-flag-checkered"></i> RIDER CHOICE #1 DESTINATION</span>' : ''}
+                        </h3>
                         <p class="taman-subtext">
                             <span class="bandar-tag">Bandar: ${bandarName}</span> | 
                             <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedTamanDist} from your live GPS</span>
@@ -1071,6 +1112,7 @@ function renderCustomDecisionPlan() {
                 <div class="taman-status-group">
                     <span class="taman-count-pill">${doneInTaman} / ${totalInTaman} Done</span>
                     <div class="taman-nav-btns">
+                        ${choiceButtonHtml}
                         <!-- Compare Live GPS Distance on Map Button -->
                         <button type="button" class="btn-primary-sm btn-compare-dist" onclick="showTamanDistanceOnMap('${safeTamanName}', ${avgLat}, ${avgLng}, '${safeBandarName}', '${formattedTamanDist}', ${doneInTaman}, ${totalInTaman})" title="Compare Live GPS Distance on Map">
                             <i class="fa-solid fa-route"></i> Compare Distance
@@ -1118,17 +1160,20 @@ function showTamanDistanceOnMap(tamanName, targetLat, targetLng, bandarName, dis
     const bounds = L.latLngBounds([riderLatLng, tamanLatLng]);
     customDecisionMapInstance.fitBounds(bounds, { padding: [50, 50] });
 
+    const isChoice = riderSelectedTaman === tamanName;
+    const lineColor = isChoice ? '#8b5cf6' : '#2563eb';
+
     comparisonPolyline = L.polyline([riderLatLng, tamanLatLng], {
-        color: '#2563eb',
-        weight: 5,
-        opacity: 0.9,
+        color: lineColor,
+        weight: 6,
+        opacity: 0.95,
         dashArray: '8, 8'
     }).addTo(customDecisionMapInstance);
 
     const popupContent = `
         <div style="font-family:sans-serif;padding:4px;min-width:180px;">
-            <div style="font-size:0.75rem;font-weight:800;color:#2563eb;text-transform:uppercase;margin-bottom:2px;">
-                <i class="fa-solid fa-crosshairs"></i> GPS DISTANCE COMPARISON
+            <div style="font-size:0.75rem;font-weight:800;color:${lineColor};text-transform:uppercase;margin-bottom:2px;">
+                <i class="fa-solid fa-crosshairs"></i> ${isChoice ? '🎯 YOUR CHOSEN NEXT DESTINATION' : 'GPS DISTANCE COMPARISON'}
             </div>
             <h4 style="margin:0 0 4px 0;font-size:1.05rem;color:#0f172a;">${tamanName}</h4>
             <div style="font-size:0.85rem;color:#64748b;margin-bottom:6px;">Bandar: <strong>${bandarName}</strong></div>
@@ -1184,16 +1229,17 @@ function initCustomDecisionMap() {
         const distKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, first.location.lat, first.location.lng);
         const distStr = formatDistanceString(distKm);
 
-        const color = (doneCount === totalCount) ? '#22c55e' : '#8b5cf6';
+        const isChoice = riderSelectedTaman === tamanName;
+        const color = isChoice ? '#8b5cf6' : ((doneCount === totalCount) ? '#22c55e' : '#2563eb');
 
         const clusterIcon = L.divIcon({
             className: 'custom-map-icon taman-cluster-pin',
-            html: `<div style="background:${color};color:#fff;padding:4px 8px;border-radius:14px;font-size:0.75rem;font-weight:800;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-house-user"></i> ${tamanName} (${distStr})</div>`,
-            iconSize: [120, 30], iconAnchor: [60, 15]
+            html: `<div style="background:${color};color:#fff;padding:4px 8px;border-radius:14px;font-size:0.75rem;font-weight:800;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid ${isChoice ? 'fa-crosshairs' : 'fa-house-user'}"></i> ${isChoice ? '🎯 ' : ''}${tamanName} (${distStr})</div>`,
+            iconSize: [130, 30], iconAnchor: [65, 15]
         });
 
         L.marker([first.location.lat, first.location.lng], { icon: clusterIcon }).addTo(customDecisionMapInstance)
-            .bindPopup(`<strong>${tamanName}</strong><br>Bandar: ${bandar}<br>Parcels: ${doneCount}/${totalCount} Done<br>Distance: ${distStr} from Live GPS`);
+            .bindPopup(`<strong>${isChoice ? '🎯 CHOSEN DESTINATION: ' : ''}${tamanName}</strong><br>Bandar: ${bandar}<br>Parcels: ${doneCount}/${totalCount} Done<br>Distance: ${distStr} from Live GPS`);
     });
 }
 
