@@ -1,14 +1,14 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan - Full Detailed Parcel Display Engine
+// Mode 3: Rider Own Decision Plan - Live GPS Distance Comparison Engine
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=8')
+        navigator.serviceWorker.register('./sw.js?v=9')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -272,6 +272,7 @@ let liveRiderPos = { lat: 2.2700, lng: 102.2850, name: 'Rider Live GPS Position'
 let activeMapInstance = null;
 let aiRouteMapInstance = null;
 let customDecisionMapInstance = null;
+let comparisonPolyline = null;
 let currentDeliveryObject = null;
 let uploadedMediaItems = [];
 let aiDeliveryQueue = [...melakaVideoDeliveries];
@@ -909,7 +910,7 @@ function initAiRouteMap(sequenceList) {
     }
 }
 
-// Mode 3: Rider Own Decision Plan - Renders Full Complete Details
+// Mode 3: Rider Own Decision Plan - Full Detailed Display & Distance Compare
 function renderCustomDecisionPlan() {
     const container = document.getElementById('tamanBreakdownContainer');
     if (!container) return;
@@ -1052,6 +1053,8 @@ function renderCustomDecisionPlan() {
         const firstParcel = parcelsInTaman[0];
         const bandarName = firstParcel.address.cityBandar || 'Melaka';
         const encodedTamanAddr = encodeURIComponent(`${tamanName}, ${bandarName}, Melaka`);
+        const safeTamanName = tamanName.replace(/'/g, "\\'");
+        const safeBandarName = bandarName.replace(/'/g, "\\'");
 
         card.innerHTML = `
             <div class="taman-card-header">
@@ -1068,6 +1071,10 @@ function renderCustomDecisionPlan() {
                 <div class="taman-status-group">
                     <span class="taman-count-pill">${doneInTaman} / ${totalInTaman} Done</span>
                     <div class="taman-nav-btns">
+                        <!-- Compare Live GPS Distance on Map Button -->
+                        <button type="button" class="btn-primary-sm btn-compare-dist" onclick="showTamanDistanceOnMap('${safeTamanName}', ${avgLat}, ${avgLng}, '${safeBandarName}', '${formattedTamanDist}', ${doneInTaman}, ${totalInTaman})" title="Compare Live GPS Distance on Map">
+                            <i class="fa-solid fa-route"></i> Compare Distance
+                        </button>
                         <button type="button" class="btn-primary-sm btn-waze-sm" onclick="openSingleWaze(${firstParcel.location.lat}, ${firstParcel.location.lng}, '${encodedTamanAddr}')">
                             <i class="fa-brands fa-waze"></i> Taman Waze
                         </button>
@@ -1087,6 +1094,59 @@ function renderCustomDecisionPlan() {
     });
 
     initCustomDecisionMap();
+}
+
+// Visual Distance Comparison Engine on Mode 3 Decision Map
+function showTamanDistanceOnMap(tamanName, targetLat, targetLng, bandarName, distStr, doneCount, totalCount) {
+    const mapBox = document.getElementById('customDecisionMap');
+    if (!mapBox) return;
+
+    mapBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    if (!customDecisionMapInstance) {
+        initCustomDecisionMap();
+    }
+
+    if (comparisonPolyline) {
+        customDecisionMapInstance.removeLayer(comparisonPolyline);
+        comparisonPolyline = null;
+    }
+
+    const riderLatLng = [liveRiderPos.lat, liveRiderPos.lng];
+    const tamanLatLng = [targetLat, targetLng];
+
+    const bounds = L.latLngBounds([riderLatLng, tamanLatLng]);
+    customDecisionMapInstance.fitBounds(bounds, { padding: [50, 50] });
+
+    comparisonPolyline = L.polyline([riderLatLng, tamanLatLng], {
+        color: '#2563eb',
+        weight: 5,
+        opacity: 0.9,
+        dashArray: '8, 8'
+    }).addTo(customDecisionMapInstance);
+
+    const popupContent = `
+        <div style="font-family:sans-serif;padding:4px;min-width:180px;">
+            <div style="font-size:0.75rem;font-weight:800;color:#2563eb;text-transform:uppercase;margin-bottom:2px;">
+                <i class="fa-solid fa-crosshairs"></i> GPS DISTANCE COMPARISON
+            </div>
+            <h4 style="margin:0 0 4px 0;font-size:1.05rem;color:#0f172a;">${tamanName}</h4>
+            <div style="font-size:0.85rem;color:#64748b;margin-bottom:6px;">Bandar: <strong>${bandarName}</strong></div>
+            <div style="margin-bottom:6px;">
+                <span class="distance-badge" style="font-size:0.85rem;padding:4px 10px;">
+                    <i class="fa-solid fa-location-arrow"></i> ${distStr} from live GPS
+                </span>
+            </div>
+            <div style="font-size:0.82rem;color:#1e293b;">
+                📦 Tasks: <strong>${doneCount} / ${totalCount} Done</strong> (${totalCount - doneCount} remaining)
+            </div>
+        </div>
+    `;
+
+    L.popup()
+        .setLatLng(tamanLatLng)
+        .setContent(popupContent)
+        .openOn(customDecisionMapInstance);
 }
 
 function initCustomDecisionMap() {

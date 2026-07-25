@@ -1,7 +1,7 @@
 /* ==========================================================================
    ParcelExpress Rider Tracker & AI Route Optimizer - CSS Stylesheet
    Optimized for Mobile Smartphones, Android Tablets & Desktop
-   Mode 3: Rider Own Decision Plan - Full Parcel Details Card Styles
+   Features: Mode 3 Taman Distance Comparison Button & Line Overlay
    ========================================================================== */
 
 /* 1. CSS Custom Properties & Color Palette */
@@ -118,6 +118,29 @@ h1, h2, h3, h4, h5, h6 {
 
 .hidden-file-input {
     display: none;
+}
+
+/* MODE 3: TAMAN DISTANCE COMPARE BUTTON */
+.btn-compare-dist {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    transition: var(--transition);
+    min-height: 40px;
+}
+
+.btn-compare-dist:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
 }
 
 /* MODE 3: FULL PARCEL DETAIL CARD STYLES */
@@ -777,6 +800,7 @@ body.dark-theme .taman-card.all-done {
 .taman-nav-btns {
     display: flex;
     gap: 6px;
+    flex-wrap: wrap;
 }
 
 /* Street (Jalan) Grouping */
@@ -1509,6 +1533,8 @@ body.dark-theme .sequence-item-card.is-completed {
     
     .taman-card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
     .taman-status-group { width: 100%; justify-content: space-between; }
+    .taman-nav-btns { width: 100%; justify-content: space-between; }
+    .btn-compare-dist { flex: 1; justify-content: center; }
     
     .pcard-address-grid { grid-template-columns: 1fr 1fr; }
     .pcard-nav-bar { flex-direction: column; }
