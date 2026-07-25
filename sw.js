@@ -1,5 +1,5 @@
-// ParcelExpress Mobile & Tablet PWA Service Worker v19
-const CACHE_NAME = 'parcelexpress-v19';
+// ParcelExpress Mobile & Tablet PWA Service Worker v20
+const CACHE_NAME = 'parcelexpress-v20';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

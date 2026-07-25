@@ -1245,6 +1245,13 @@ function setRiderNextTaman(tamanName) {
     }
 }
 
+// Search state for Decision Plan
+window.decisionSearchTerm = '';
+window.setDecisionSearchTerm = function(val) {
+    window.decisionSearchTerm = val.toLowerCase();
+    renderCustomDecisionPlan();
+};
+
 // Mode 3: Rider Own Decision Plan - Full Detailed Display & Rider Choice Engine
 function renderCustomDecisionPlan() {
     const container = document.getElementById('tamanBreakdownContainer');
@@ -1284,11 +1291,34 @@ function renderCustomDecisionPlan() {
     document.getElementById('decBandarNames').textContent = bandarSummaryStr || 'Bukit Katil, Ayer Keroh';
     
     const tamanGroups = {};
+    let filteredCount = 0;
+    
     melakaVideoDeliveries.forEach(item => {
         const taman = item.address.area || 'General Area';
+        const jalan = item.address.street || '';
+        
+        // Apply search filter (match either taman or jalan)
+        if (window.decisionSearchTerm) {
+            const matchesTaman = taman.toLowerCase().includes(window.decisionSearchTerm);
+            const matchesJalan = jalan.toLowerCase().includes(window.decisionSearchTerm);
+            if (!matchesTaman && !matchesJalan) return;
+        }
+
         if (!tamanGroups[taman]) tamanGroups[taman] = [];
         tamanGroups[taman].push(item);
+        filteredCount++;
     });
+
+    if (window.decisionSearchTerm && filteredCount === 0) {
+        container.innerHTML = `
+            <div style="text-align:center;padding:30px 20px;color:var(--text-muted);">
+                <i class="fa-solid fa-search" style="font-size:2rem;margin-bottom:10px;color:var(--border-color);"></i>
+                <p>No parcels match "${window.decisionSearchTerm}"</p>
+            </div>
+        `;
+        document.getElementById('decTotalTamans').textContent = '0 Tamans';
+        return;
+    }
 
     let tamanNames = Object.keys(tamanGroups);
     

@@ -578,6 +578,12 @@
                     </div>
                 </section>
 
+                <!-- Search & Sort Filter Bar -->
+                <div class="decision-search-bar" style="margin:20px 0;position:relative;">
+                    <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+                    <input type="text" id="decisionSearchInput" oninput="setDecisionSearchTerm(this.value)" placeholder="Search by Taman (e.g. Bukit Katil) or Jalan (e.g. Jalan Puncak)..." style="width:100%;padding:14px 14px 14px 44px;border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:1rem;background:var(--bg-card);color:var(--text-main);box-shadow:var(--shadow-sm);transition:all 0.3s ease;">
+                </div>
+
                 <!-- Hierarchical Breakdown Container (Taman -> Jalan -> Parcel Cards) -->
                 <div id="tamanBreakdownContainer" class="taman-breakdown-container">
                     <!-- Injected dynamically by JS -->
