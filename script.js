@@ -1,9 +1,19 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
+// Optimized for Android Tablets (Chrome, Edge, Samsung Internet)
 // ==========================================================================
 
-// 1. Full 33 Real Melaka Deliveries Database extracted directly from uploaded video
+// Register Service Worker for Android Tablet PWA Offline Support
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
+            .catch(err => console.error('Service Worker registration failed:', err));
+    });
+}
+
+// Full 33 Real Melaka Deliveries Database extracted directly from uploaded video
 const melakaVideoDeliveries = [
     {
         id: 'PL240958415179',
@@ -85,7 +95,7 @@ const melakaVideoDeliveries = [
     {
         id: 'ENE183010828MY',
         recipient: { name: 'Jacklyn Leo', phone: '012-6113128' },
-        address: { state: 'Melaka', area: 'Taman Ozana Impian', street: 'Jalan OZ 16', house: 'No. 9', postcodeCity: '75450 Ayer Keroh', full: 'No 9, Jln Oz 16, Ozana Impian, Bkt Katil, 75450, AYER KEROH, Melaka, MY' },
+        address: { state: 'Melaka', area: 'Taman Ozana Impian', street: 'Jalan Oz 16', house: 'No. 9', postcodeCity: '75450 Ayer Keroh', full: 'No 9, Jln Oz 16, Ozana Impian, Bkt Katil, 75450, AYER KEROH, Melaka, MY' },
         location: { lat: 2.2468, lng: 102.3018, name: 'Ozana Impian' },
         status: 'Pending', estDelivery: 'Failed Attempt', urgency: 'Cluster 2 - Ozana'
     },
@@ -268,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupInputListeners();
 });
 
-// 2. Tab Navigation Switcher
+// Tab Navigation Switcher
 function switchTab(tabName) {
     const tabSingle = document.getElementById('tabSingleTrack');
     const tabAi = document.getElementById('tabAiRoute');
@@ -278,13 +288,13 @@ function switchTab(tabName) {
     if (tabName === 'single') {
         tabSingle.classList.add('active');
         tabAi.classList.remove('active');
-        secSingle.style.display = 'block';
-        secAi.style.display = 'none';
+        secSingle.classList.remove('hidden');
+        secAi.classList.add('hidden');
     } else {
         tabAi.classList.add('active');
         tabSingle.classList.remove('active');
-        secAi.style.display = 'block';
-        secSingle.style.display = 'none';
+        secAi.classList.remove('hidden');
+        secSingle.classList.add('hidden');
         
         setTimeout(() => {
             calculateAiRouteSequence();
@@ -332,12 +342,16 @@ function setupInputListeners() {
     const clearBtn = document.getElementById('btnClearInput');
 
     input.addEventListener('input', () => {
-        clearBtn.style.display = input.value.trim() ? 'block' : 'none';
+        if (input.value.trim()) {
+            clearBtn.classList.remove('hidden');
+        } else {
+            clearBtn.classList.add('hidden');
+        }
     });
 
     clearBtn.addEventListener('click', () => {
         input.value = '';
-        clearBtn.style.display = 'none';
+        clearBtn.classList.add('hidden');
         input.focus();
     });
 
@@ -349,7 +363,7 @@ function setupInputListeners() {
 function quickTrack(id) {
     const input = document.getElementById('trackingInput');
     input.value = id;
-    document.getElementById('btnClearInput').style.display = 'block';
+    document.getElementById('btnClearInput').classList.remove('hidden');
     trackDelivery();
 }
 
@@ -363,13 +377,13 @@ function trackDelivery() {
         return;
     }
 
-    document.getElementById('loadingState').style.display = 'block';
-    document.getElementById('deliveryCard').style.display = 'none';
-    document.getElementById('errorState').style.display = 'none';
+    document.getElementById('loadingState').classList.remove('hidden');
+    document.getElementById('deliveryCard').classList.add('hidden');
+    document.getElementById('errorState').classList.add('hidden');
 
     setTimeout(() => {
         const delivery = deliveryDatabase[trackingId];
-        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('loadingState').classList.add('hidden');
 
         if (delivery) {
             currentDeliveryObject = delivery;
@@ -377,11 +391,11 @@ function trackDelivery() {
             displayDeliveryDetails(delivery);
             initLeafletMap(delivery.location.lat, delivery.location.lng, delivery.location.lat, delivery.location.lng, delivery.recipient.name, delivery.status);
             renderMediaGallery();
-            document.getElementById('deliveryCard').style.display = 'block';
+            document.getElementById('deliveryCard').classList.remove('hidden');
         } else {
             currentDeliveryObject = null;
             document.getElementById('errorMessageText').textContent = `No shipment found matching tracking number "${trackingId}". Please check the ID or try one of the 33 extracted Melaka Resi numbers (e.g., PL240958415179, ERD221826392MY).`;
-            document.getElementById('errorState').style.display = 'flex';
+            document.getElementById('errorState').classList.remove('hidden');
         }
     }, 600);
 }
@@ -489,7 +503,6 @@ function openInGoogleMaps() {
     window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${address}`, '_blank');
 }
 
-// 6. AI Video Scanner for Uploaded Video (WhatsApp Video 2026-07-25 at 19.24.40.mp4)
 function processAiUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -506,7 +519,7 @@ function showAiHudScanner(file) {
     const container = document.getElementById('hudMediaContainer');
     const log = document.getElementById('hudLog');
 
-    hud.style.display = 'block';
+    hud.classList.remove('hidden');
     hud.scrollIntoView({ behavior: 'smooth' });
 
     container.innerHTML = `
@@ -535,20 +548,13 @@ function showAiHudScanner(file) {
         log.innerHTML += '<div>> Frame 130: Successfully extracted ALL 33 Deliveries! Calculating Petrol-Saving Route...</div>';
         
         setTimeout(() => {
-            hud.style.display = 'none';
+            hud.classList.add('hidden');
             calculateAiRouteSequence();
         }, 1000);
     }, 2400);
 }
 
-// 7. Calculate Petrol-Saving Smart Priority Route ("Where Must Go First")
 function calculateAiRouteSequence() {
-    // Cluster-based Nearest-Neighbor TSP Optimization to save petrol:
-    // Cluster 1: Taman Puncak & Bukit Katil Damai
-    // Cluster 2: Ozana Villas & Ozana Impian
-    // Cluster 3: Taman Saujana Seksyen 1, 2, 3 & Saujana Jaya
-    // Cluster 4: Taman Saujana Indah & Taman Tun Kudu
-
     const unvisited = [...melakaVideoDeliveries];
     const optimizedSequence = [];
     let currentPoint = RIDER_HUB;
@@ -580,7 +586,7 @@ function renderAiRouteResults(sequenceList) {
     const rationaleText = document.getElementById('aiRationaleText');
 
     container.innerHTML = '';
-    resultsCard.style.display = 'block';
+    resultsCard.classList.remove('hidden');
 
     let totalDist = 0;
     let unoptimizedDist = 0;
@@ -589,7 +595,7 @@ function renderAiRouteResults(sequenceList) {
     sequenceList.forEach((item, index) => {
         const legDist = getDistanceKm(currentPoint.lat, currentPoint.lng, item.location.lat, item.location.lng);
         totalDist += legDist;
-        unoptimizedDist += (legDist * 1.65); // Random back-and-forth comparison
+        unoptimizedDist += (legDist * 1.65);
         currentPoint = item.location;
 
         const isFirst = index === 0;
@@ -635,7 +641,6 @@ function renderAiRouteResults(sequenceList) {
     initAiRouteMap(sequenceList);
 }
 
-// 8. Multi-Stop Leaflet Map Renderer (33 Stops in Melaka)
 function initAiRouteMap(sequenceList) {
     const mapBox = document.getElementById('aiRouteMap');
     if (aiRouteMapInstance) { aiRouteMapInstance.remove(); aiRouteMapInstance = null; }
@@ -646,7 +651,6 @@ function initAiRouteMap(sequenceList) {
         maxZoom: 19, attribution: '&copy; OpenStreetMap'
     }).addTo(aiRouteMapInstance);
 
-    // Rider Hub Marker
     const hubIcon = L.divIcon({
         className: 'custom-map-icon hub-pin',
         html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-warehouse"></i></div>`,

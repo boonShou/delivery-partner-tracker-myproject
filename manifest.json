@@ -1,0 +1,24 @@
+{
+  "name": "ParcelExpress Rider Partner - AI Delivery & Route Optimizer",
+  "short_name": "ParcelExpress",
+  "description": "Android Tablet Delivery Partner Tracker, AI Video Scanner & Petrol-Saving Route Optimizer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/svgs/solid/truck-fast.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/svgs/solid/truck-fast.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

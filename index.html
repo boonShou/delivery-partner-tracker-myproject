@@ -2,9 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ParcelExpress AI | Delivery Partner Tracker & AI Route Optimizer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ParcelExpress AI | Android Tablet Delivery Partner Tracker & Route Optimizer</title>
     
+    <!-- PWA & Android Tablet Web App Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/svgs/solid/truck-fast.svg">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +39,7 @@
                     </div>
                     <div>
                         <h1>ParcelExpress <span class="badge-ai"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Vision + Route</span></h1>
-                        <p class="subtitle">Delivery Partner Video/Image AI Scanner & Route Optimizer ("Where Go First")</p>
+                        <p class="subtitle">Android Tablet Delivery Partner Video/Image AI Scanner & Route Optimizer</p>
                     </div>
                 </div>
                 <div class="header-actions">
@@ -247,7 +255,7 @@
                         </div>
                     </section>
 
-                    <!-- Media Upload Section -->
+                    <!-- Media Upload Section (Android Tablet Camera Supported) -->
                     <section class="info-section pod-upload-section">
                         <div class="section-title">
                             <i class="fa-solid fa-camera"></i>
@@ -255,14 +263,14 @@
                         </div>
 
                         <div class="upload-area" id="dropZone">
-                            <input type="file" id="mediaFileInput" accept="image/*,video/*" multiple class="hidden-file-input" onchange="handleMediaSelect(event)">
+                            <input type="file" id="mediaFileInput" accept="image/*,video/*" capture="environment" multiple class="hidden-file-input" onchange="handleMediaSelect(event)">
                             <div class="upload-placeholder" onclick="document.getElementById('mediaFileInput').click()">
                                 <div class="upload-icon">
                                     <i class="fa-solid fa-cloud-arrow-up"></i>
                                 </div>
                                 <div class="upload-text">
-                                    <strong>Upload Photo or Video Confirmation</strong>
-                                    <p>Drag & drop or click to upload proof photo/video</p>
+                                    <strong>Upload Photo/Video or Take Tablet Camera Shot</strong>
+                                    <p>Tap to open Android Tablet Camera or select proof file</p>
                                 </div>
                             </div>
                         </div>
@@ -287,14 +295,14 @@
                     </div>
 
                     <div class="upload-area ai-dropzone" id="aiDropZone">
-                        <input type="file" id="aiFileInput" accept="image/*,video/*" multiple class="hidden-file-input" onchange="processAiUpload(event)">
+                        <input type="file" id="aiFileInput" accept="image/*,video/*" capture="environment" multiple class="hidden-file-input" onchange="processAiUpload(event)">
                         <div class="upload-placeholder" onclick="document.getElementById('aiFileInput').click()">
                             <div class="upload-icon ai-sparkle">
                                 <i class="fa-solid fa-file-video"></i>
                             </div>
                             <div class="upload-text">
                                 <strong>Upload WhatsApp Delivery Video or Photos</strong>
-                                <p>Click to browse or drop videos/images here for instant AI computer vision extraction</p>
+                                <p>Tap to select video or capture with Android Tablet Camera</p>
                                 <span class="upload-hint"><i class="fa-solid fa-microchip"></i> Auto-detects all 33 Melaka Tasks, Names, Phones & Petrol-Saving Route!</span>
                             </div>
                         </div>
