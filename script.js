@@ -364,31 +364,11 @@ function centerOnRiderLocation(mapType) {
     }
 }
 
-// Daily Reset Engine for Everyday Rider Operations
+// Daily Reset Engine for Everyday Rider Operations (Direct Option 2 Data Clear)
 function resetDailyData() {
-    const choice = prompt(
-        "🌅 RESET DATA HARI BAHARU (Everyday Delivery Reset)\n\n" +
-        "Sila pilih tindakan untuk tugas hari ini:\n" +
-        "1 = Reset Status Selesai (Kekalkan alamat, di-reset ke Pending)\n" +
-        "2 = Padam Semua Data (Kosongkan aplikasi untuk upload manifest baharu)\n\n" +
-        "Masukkan angka 1 atau 2:",
-        "2"
-    );
-
-    if (choice === "1") {
-        completedDeliveryIds.clear();
-        riderSelectedTaman = null;
-        localStorage.removeItem('melakaCompletedIds');
-        
-        melakaVideoDeliveries.forEach(item => {
-            item.status = 'Pending';
-        });
-
-        syncDatabase();
-        calculateAiRouteSequence();
-        renderCustomDecisionPlan();
-        alert("🔄 Status tugasan harian telah di-reset ke Pending! Semua alamat dikekalkan untuk tugas hari ini. 📦");
-    } else if (choice === "2") {
+    const confirmReset = confirm('🧹 Adakah anda pasti untuk BUANG SEMUA DATA (Remove All Data)?\n\n- Semua rekod parcel harian akan dipadamkan secara KEKAL.\n- Data kekal KOSONG sedia untuk muat naik manifest baharu hari ini!');
+    
+    if (confirmReset) {
         melakaVideoDeliveries = [];
         aiDeliveryQueue = [];
         completedDeliveryIds.clear();
@@ -406,7 +386,7 @@ function resetDailyData() {
 
         calculateAiRouteSequence();
         renderCustomDecisionPlan();
-        alert("🧹 Data penghantaran telah dikosongkan sepenuhnya! Aplikasi sedia untuk manifest baharu hari ini. 🚀");
+        alert("🧹 Semua data penghantaran telah dikosongkan sepenuhnya! Aplikasi sedia untuk manifest baharu hari ini. 🚀");
     }
 }
 
