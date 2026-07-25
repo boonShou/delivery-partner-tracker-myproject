@@ -699,7 +699,7 @@ function showAiHudScanner(file) {
     }, 2000);
 }
 
-// Excel (.xlsx, .csv) File Upload
+// Excel (.xlsx, .csv) File Upload with Smart Address Component Extraction
 function handleExcelUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -723,26 +723,81 @@ function handleExcelUpload(event) {
                         const trackingId = row['Tracking ID'] || row['No. Resi'] || row['Resi'] || row['ID'] || row['TrackingNo'] || `EXP${100000 + idx}`;
                         const recipientName = row['Recipient Name'] || row['Nama'] || row['Name'] || row['Customer'] || 'Penerima Melaka';
                         const phone = row['Phone'] || row['No Telefon'] || row['Mobile'] || '012-3456789';
-                        const fullAddr = row['Address'] || row['Alamat'] || row['Full Address'] || 'Melaka';
-                        const house = row['House No'] || row['No Rumah'] || 'No. 1';
-                        const street = row['Jalan'] || row['Street'] || 'Jalan Utama';
-                        const area = row['Taman'] || row['Area'] || 'Taman Melaka';
-                        const bandar = row['Bandar'] || row['City'] || 'Bukit Katil';
-                        const state = row['State'] || row['Negeri'] || 'Melaka';
+                        
+                        // Read explicit columns first
+                        let rawFullAddr = String(row['Address'] || row['Alamat'] || row['Full Address'] || '');
+                        let house = String(row['House No'] || row['No Rumah'] || row['No. Rumah'] || '');
+                        let street = String(row['Jalan'] || row['Street'] || '');
+                        let area = String(row['Taman'] || row['Area'] || row['Kawasan'] || '');
+                        let bandar = String(row['Bandar'] || row['City'] || row['Bandar / City'] || '');
+                        let state = String(row['State'] || row['Negeri'] || '');
+                        let postcode = String(row['Postcode'] || row['Poskod'] || row['Poskod'] || '');
+
+                        // Source text for extraction: prefer full address if available
+                        const sourceText = rawFullAddr || '';
+
+                        // Smart extraction from full address when individual columns are EMPTY
+                        if (!house && sourceText) {
+                            const hm = sourceText.match(/(?:No\.?\s*|no\.?\s*)(\d+[-\/]?\d*[A-Za-z]?)/i);
+                            if (hm) house = `No. ${hm[1]}`;
+                        }
+                        if (!street && sourceText) {
+                            const sm = sourceText.match(/Jalan\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9\/]+)?/i);
+                            if (sm) street = sm[0].trim();
+                        }
+                        if (!area && sourceText) {
+                            const am = sourceText.match(/(?:Taman|Tmn|Pangsapuri|Apartment|Flat|Ozana)\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+){0,4}/i);
+                            if (am) {
+                                // Stop area match at known boundary words
+                                area = am[0].replace(/\s+(Jalan|No|Melaka|Ayer|Bukit|Alor|Jasin|\d{5}).*/i, '').trim();
+                            }
+                        }
+                        if (!bandar && sourceText) {
+                            if (/Ayer\s*Keroh/i.test(sourceText)) bandar = 'Ayer Keroh';
+                            else if (/Bukit\s*Katil/i.test(sourceText)) bandar = 'Bukit Katil';
+                            else if (/Melaka\s*Tengah/i.test(sourceText)) bandar = 'Melaka Tengah';
+                            else if (/Alor\s*Gajah/i.test(sourceText)) bandar = 'Alor Gajah';
+                            else if (/Jasin/i.test(sourceText)) bandar = 'Jasin';
+                            else if (/Durian\s*Tunggal/i.test(sourceText)) bandar = 'Durian Tunggal';
+                            else if (/Klebang/i.test(sourceText)) bandar = 'Klebang';
+                            else if (/Batu\s*Berendam/i.test(sourceText)) bandar = 'Batu Berendam';
+                            else if (/Cheng/i.test(sourceText)) bandar = 'Cheng';
+                        }
+                        if (!postcode && sourceText) {
+                            const pm = sourceText.match(/\b(\d{5})\b/);
+                            if (pm) postcode = pm[1];
+                        }
+                        if (!state && sourceText) {
+                            if (/Melaka|Malacca/i.test(sourceText)) state = 'Melaka';
+                        }
+
+                        // Apply defaults for anything still empty
+                        house = house || 'No. -';
+                        street = street || 'Jalan -';
+                        area = area || 'Kawasan -';
+                        bandar = bandar || 'Melaka';
+                        state = state || 'Melaka';
+                        postcode = postcode || '75450';
+
+                        // Smart full address assembly: if no raw full address, build from components
+                        let fullAddr = rawFullAddr;
+                        if (!fullAddr) {
+                            fullAddr = `${house}, ${street}, ${area}, ${postcode} ${bandar}, ${state}`;
+                        }
 
                         parsedDeliveries.push({
                             id: String(trackingId),
                             recipient: { name: String(recipientName), phone: String(phone) },
                             address: {
-                                state: String(state),
-                                cityBandar: String(bandar),
-                                area: String(area),
-                                street: String(street),
-                                house: String(house),
-                                postcodeCity: `75450 ${bandar}`,
-                                full: String(fullAddr)
+                                state: state,
+                                cityBandar: bandar,
+                                area: area,
+                                street: street,
+                                house: house,
+                                postcodeCity: `${postcode} ${bandar}`,
+                                full: fullAddr
                             },
-                            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: String(area) },
+                            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: area },
                             status: 'Pending',
                             estDelivery: 'Scheduled Delivery'
                         });
