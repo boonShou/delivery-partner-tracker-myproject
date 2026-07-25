@@ -444,6 +444,19 @@
                             <h3>33 Delivery Priority Order (Petrol-Saving Sequence)</h3>
                         </div>
 
+                        <!-- Filter Pills Bar for Completed Log Tracking -->
+                        <div class="filter-pills-bar">
+                            <button type="button" class="filter-pill active" id="filterPill_all" onclick="filterSequenceList('all')">
+                                <i class="fa-solid fa-list"></i> All (33)
+                            </button>
+                            <button type="button" class="filter-pill" id="filterPill_pending" onclick="filterSequenceList('pending')">
+                                <i class="fa-solid fa-hourglass-half"></i> Remaining Pending
+                            </button>
+                            <button type="button" class="filter-pill" id="filterPill_completed" onclick="filterSequenceList('completed')">
+                                <i class="fa-solid fa-circle-check"></i> Completed Log
+                            </button>
+                        </div>
+
                         <div class="sequence-list-container" id="sequenceListContainer">
                             <!-- Populated dynamically by JS -->
                         </div>
