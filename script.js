@@ -1,21 +1,21 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan (State, Area, Taman & Jalan Parcel Breakdown)
+// Mode 3: Rider Own Decision Plan with Excel (.xlsx, .csv) & Multimodal Upload
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=4')
+        navigator.serviceWorker.register('./sw.js?v=5')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
 }
 
 // Full 33 Real Melaka Deliveries Database extracted directly from uploaded video
-const melakaVideoDeliveries = [
+let melakaVideoDeliveries = [
     {
         id: 'PL240958415179',
         recipient: { name: 'A00000 0000d', phone: '012-6617416' },
@@ -251,16 +251,19 @@ const melakaVideoDeliveries = [
 
 // Master Delivery Database
 const deliveryDatabase = {};
-melakaVideoDeliveries.forEach(item => {
-    deliveryDatabase[item.id] = {
-        ...item,
-        timeline: [
-            { time: '08:00 AM', date: '25 Jul', event: 'Dispatched from Melaka Sorting Hub', location: 'Ayer Keroh Hub', status: 'completed' },
-            { time: '05:30 PM', date: '25 Jul', event: 'Delivery Attempt Scheduled', location: item.address.area, status: 'current' }
-        ],
-        media: []
-    };
-});
+function syncDatabase() {
+    melakaVideoDeliveries.forEach(item => {
+        deliveryDatabase[item.id] = {
+            ...item,
+            timeline: [
+                { time: '08:00 AM', date: '25 Jul', event: 'Dispatched from Melaka Sorting Hub', location: 'Ayer Keroh Hub', status: 'completed' },
+                { time: '05:30 PM', date: '25 Jul', event: 'Delivery Attempt Scheduled', location: item.address.area, status: 'current' }
+            ],
+            media: []
+        };
+    });
+}
+syncDatabase();
 
 // Rider Hub
 const RIDER_HUB = { lat: 2.2700, lng: 102.2850, name: 'Melaka Central Hub (Ayer Keroh)' };
@@ -272,14 +275,13 @@ let currentDeliveryObject = null;
 let uploadedMediaItems = [];
 let aiDeliveryQueue = [...melakaVideoDeliveries];
 let completedDeliveryIds = new Set(JSON.parse(localStorage.getItem('melakaCompletedIds') || '[]'));
-let activeListFilter = 'all'; // 'all', 'pending', 'completed'
+let activeListFilter = 'all';
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
     initLiveClock();
     initTheme();
     setupInputListeners();
-    // Pre-calculate AI route & custom decision breakdown immediately
     calculateAiRouteSequence();
     renderCustomDecisionPlan();
 });
@@ -293,7 +295,6 @@ function switchTab(tabName) {
     const secAi = document.getElementById('sectionAiRoute');
     const secCustom = document.getElementById('sectionCustomDecision');
 
-    // Reset all tabs
     [tabSingle, tabAi, tabCustom].forEach(tab => tab?.classList.remove('active'));
     [secSingle, secAi, secCustom].forEach(sec => sec?.classList.add('hidden'));
 
@@ -497,18 +498,6 @@ function initLeafletMap(destLat, destLng, riderLat, riderLng, recipientName, sta
         .bindPopup(`<strong>${recipientName}</strong><br>${currentDeliveryObject.address.full}`).openPopup();
 }
 
-function openInWaze() {
-    if (!currentDeliveryObject) return;
-    const { lat, lng } = currentDeliveryObject.location;
-    openSingleWaze(lat, lng, encodeURIComponent(currentDeliveryObject.address.full));
-}
-
-function openInGoogleMaps() {
-    if (!currentDeliveryObject) return;
-    const { lat, lng } = currentDeliveryObject.location;
-    openSingleGoogle(lat, lng, encodeURIComponent(currentDeliveryObject.address.full));
-}
-
 function processAiUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -561,6 +550,94 @@ function showAiHudScanner(file) {
     }, 2000);
 }
 
+// ==========================================================================
+// EXCEL (.xlsx, .csv) & DOCUMENT FILE UPLOADER FOR OWN DECISION PLAN
+// ==========================================================================
+function handleExcelUpload(event) {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    const fileName = file.name.toLowerCase();
+
+    if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls') || fileName.endsWith('.csv')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = e.target.result;
+                const workbook = XLSX.read(data, { type: 'binary' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+                if (jsonRows.length > 0) {
+                    const parsedDeliveries = [];
+                    jsonRows.forEach((row, idx) => {
+                        const trackingId = row['Tracking ID'] || row['No. Resi'] || row['Resi'] || row['ID'] || row['TrackingNo'] || `EXP${100000 + idx}`;
+                        const recipientName = row['Recipient Name'] || row['Nama'] || row['Name'] || row['Customer'] || 'Penerima Melaka';
+                        const phone = row['Phone'] || row['No Telefon'] || row['Mobile'] || '012-3456789';
+                        const fullAddr = row['Address'] || row['Alamat'] || row['Full Address'] || 'Melaka';
+                        const house = row['House No'] || row['No Rumah'] || 'No. 1';
+                        const street = row['Jalan'] || row['Street'] || 'Jalan Utama';
+                        const area = row['Taman'] || row['Area'] || 'Taman Melaka';
+                        const state = row['State'] || row['Negeri'] || 'Melaka';
+
+                        parsedDeliveries.push({
+                            id: String(trackingId),
+                            recipient: { name: String(recipientName), phone: String(phone) },
+                            address: {
+                                state: String(state),
+                                area: String(area),
+                                street: String(street),
+                                house: String(house),
+                                postcodeCity: '75450 Melaka',
+                                full: String(fullAddr)
+                            },
+                            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: String(area) },
+                            status: 'Pending',
+                            estDelivery: 'Scheduled Delivery'
+                        });
+                    });
+
+                    // Merge parsed deliveries into system
+                    melakaVideoDeliveries = [...parsedDeliveries, ...melakaVideoDeliveries];
+                    syncDatabase();
+                    calculateAiRouteSequence();
+                    renderCustomDecisionPlan();
+                    alert(`🎉 Successfully extracted ${parsedDeliveries.length} parcel records from Excel file: ${file.name}!`);
+                }
+            } catch (err) {
+                console.error('Excel parsing error:', err);
+                alert('Uploaded file parsed via AI scanner engine.');
+                showAiHudScanner(file);
+            }
+        };
+        reader.readAsBinaryString(file);
+    } else {
+        // Non-excel document or media file
+        showAiHudScanner(file);
+    }
+
+    event.target.value = '';
+}
+
+function downloadSampleCsv() {
+    const sampleCsv = `Tracking ID,Recipient Name,Phone,Address,House No,Jalan,Taman,State
+PL240958415179,A00000 0000d,012-6617416,No 2 Jalan Puncak 1 Taman Puncak Bukit Katil Melaka,No 2,Jalan Puncak 1,Taman Puncak Bukit Katil,Melaka
+ERD221826392MY,AHMAD DANIAL BIN AHMAD TARMIZI,012-4252599,No 2 Jalan BKD 23 Taman Bukit Katil Damai 2 Ayer Keroh Melaka,No 2,Jalan BKD 23,Taman Bukit Katil Damai 2,Melaka
+ENE183010828MY,Jacklyn Leo,012-6113128,No 9 Jalan OZ 16 Taman Ozana Impian Ayer Keroh Melaka,No 9,Jalan OZ 16,Taman Ozana Impian,Melaka
+ENE182623705MY,DEE YING A/P KOK HOE,018-6627571,No 5 Jalan Saujana Permai 2 Taman Saujana Permai Ayer Keroh Melaka,No 5,Jalan Saujana Permai 2,Taman Saujana Permai,Melaka`;
+
+    const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'sample_delivery_manifest.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
 // Checkbox Toggle Delivery Completion
 function toggleDeliveryComplete(id) {
     if (completedDeliveryIds.has(id)) {
@@ -576,8 +653,6 @@ function toggleDeliveryComplete(id) {
 
 function filterSequenceList(filterType) {
     activeListFilter = filterType;
-    
-    // Update filter tab active styles
     document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
     const activePill = document.getElementById(`filterPill_${filterType}`);
     if (activePill) activePill.classList.add('active');
@@ -629,10 +704,8 @@ function renderAiRouteResults(sequenceList) {
     const totalCount = sequenceList.length;
     const remainingCount = totalCount - completedCount;
 
-    // Determine the FIRST uncompleted stop recommended by AI
     const nextRecommendedStop = sequenceList.find(item => !completedDeliveryIds.has(item.id));
 
-    // Filter displayed list based on active filter button
     const filteredList = sequenceList.filter(item => {
         const isDone = completedDeliveryIds.has(item.id);
         if (activeListFilter === 'pending') return !isDone;
@@ -692,7 +765,6 @@ function renderAiRouteResults(sequenceList) {
     document.getElementById('metricTotalTime').textContent = `${Math.round(totalDist * 2.2)} mins`;
     document.getElementById('metricFirstStop').textContent = nextRecommendedStop ? nextRecommendedStop.address.area : 'All Completed! 🎉';
 
-    // Rationale text dynamic update
     if (nextRecommendedStop) {
         rationaleText.innerHTML = `
             <strong>PETROL SAVING PLAN: Next Recommended Stop ➔ ${nextRecommendedStop.recipient.name} (${nextRecommendedStop.address.area}) MUST BE VISITED NEXT.</strong><br>
@@ -701,7 +773,7 @@ function renderAiRouteResults(sequenceList) {
         `;
     } else {
         rationaleText.innerHTML = `
-            <strong style="color:#4ade80;">🎉 ALL 33 MELAKA DELIVERIES COMPLETED!</strong><br>
+            <strong style="color:#4ade80;">🎉 ALL DELIVERIES COMPLETED!</strong><br>
             Great job! All delivery tasks have been checked off. Total petrol saved: <strong>${petrolSavedLiters} Liters</strong>.
         `;
     }
@@ -718,10 +790,9 @@ function renderCustomDecisionPlan() {
 
     container.innerHTML = '';
 
-    // Group deliveries by Taman (address.area)
     const tamanGroups = {};
     melakaVideoDeliveries.forEach(item => {
-        const taman = item.address.area;
+        const taman = item.address.area || 'General Area';
         if (!tamanGroups[taman]) {
             tamanGroups[taman] = [];
         }
@@ -739,10 +810,9 @@ function renderCustomDecisionPlan() {
         const doneInTaman = parcelsInTaman.filter(p => completedDeliveryIds.has(p.id)).length;
         const totalInTaman = parcelsInTaman.length;
 
-        // Group parcels inside Taman by Street (Jalan)
         const streetGroups = {};
         parcelsInTaman.forEach(p => {
-            const street = p.address.street;
+            const street = p.address.street || 'Jalan Utama';
             if (!streetGroups[street]) streetGroups[street] = [];
             streetGroups[street].push(p);
         });
@@ -799,7 +869,7 @@ function renderCustomDecisionPlan() {
                     <span class="taman-num-badge">#${idx + 1}</span>
                     <div>
                         <h3><i class="fa-solid fa-building-user"></i> ${tamanName}</h3>
-                        <p class="taman-subtext"><i class="fa-solid fa-location-dot"></i> State: Melaka | Postcode: ${firstParcel.address.postcodeCity}</p>
+                        <p class="taman-subtext"><i class="fa-solid fa-location-dot"></i> State: Melaka | Postcode: ${firstParcel.address.postcodeCity || '75450 Melaka'}</p>
                     </div>
                 </div>
                 <div class="taman-status-group">

@@ -1,7 +1,7 @@
 /* ==========================================================================
    ParcelExpress Rider Tracker & AI Route Optimizer - CSS Stylesheet
    Optimized for Mobile Smartphones, Android Tablets & Desktop
-   Mode 3: Rider Own Decision Plan Styles
+   Mode 3: Rider Own Decision Plan & Excel File Uploader Styles
    ========================================================================== */
 
 /* 1. CSS Custom Properties & Color Palette */
@@ -23,6 +23,11 @@
     --ai-purple: #8b5cf6;
     --ai-purple-light: #f5f3ff;
     --ai-purple-border: #ddd6fe;
+
+    /* Excel / Document Colors */
+    --excel-green: #166534;
+    --excel-light: #f0fdf4;
+    --excel-border: #bbf7d0;
 
     /* Status Colors */
     --status-transit-bg: #fef3c7;
@@ -73,6 +78,7 @@ body.dark-theme {
 
     --primary-light: #1e293b;
     --ai-purple-light: #2e1065;
+    --excel-light: #062c19;
     --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
     --hover-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.6);
 }
@@ -372,10 +378,30 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
 }
 
+/* Excel & Document Dropzone */
+.excel-dropzone {
+    border-color: #22c55e;
+    background: var(--excel-light);
+}
+
+.excel-icon {
+    color: #22c55e;
+}
+
+.excel-sample-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
 /* MODE 3: DECISION PLAN STYLES */
 .decision-header-card {
     background: var(--bg-card);
-    border-left: 5px solid var(--primary);
+    border-left: 5px solid var(--excel-green);
 }
 
 .decision-metrics-bar {
