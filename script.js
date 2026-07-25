@@ -936,6 +936,20 @@ function extractMalaysianAddress(rawAddr) {
     else if (/Selangor/i.test(expanded)) state = 'Selangor';
     else if (/Negeri\s*Sembilan/i.test(expanded)) state = 'Negeri Sembilan';
 
+    // Helper to normalize casing (Title Case)
+    const toTitleCase = (str) => {
+        return str.replace(/\w\S*/g, (txt) => {
+            // Keep acronyms like "BKD" or "OZ" uppercase if they are part of known codes, but standard Title Case is safer for UI grouping
+            return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+        }).replace(/\b(And|Or|Bin|Binti)\b/gi, match => match.toLowerCase());
+    };
+
+    house = toTitleCase(house).replace(/No\./i, 'No.');
+    street = toTitleCase(street);
+    area = toTitleCase(area);
+    bandar = toTitleCase(bandar);
+    state = toTitleCase(state);
+
     return { house, street, area, bandar, postcode, state };
 }
 
