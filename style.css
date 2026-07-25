@@ -1,6 +1,6 @@
 /* ==========================================================================
    ParcelExpress Rider Tracker & AI Route Optimizer - CSS Stylesheet
-   Optimized for Android Tablets, Mobile & Desktop
+   Optimized for Mobile Smartphones, Android Tablets & Desktop
    ========================================================================== */
 
 /* 1. CSS Custom Properties & Color Palette */
@@ -929,10 +929,123 @@ h1, h2, h3, h4, h5, h6 {
 .app-footer { text-align: center; margin-top: 30px; color: var(--text-muted); font-size: 0.85rem; }
 
 /* ==========================================================================
-   ANDROID TABLET & LANDSCAPE SPLIT SCREEN OPTIMIZATIONS
+   MOBILE SMARTPHONE OPTIMIZATIONS (< 600px)
    ========================================================================== */
 
-/* Android Tablet Landscape Split-Screen Mode (768px - 1280px) */
+@media (max-width: 600px) {
+    .app-wrapper {
+        padding: 10px 8px 30px;
+    }
+
+    .app-header {
+        padding: 14px 14px 0 14px;
+        margin-bottom: 16px;
+    }
+
+    .brand h1 {
+        font-size: 1.2rem;
+    }
+
+    .subtitle {
+        font-size: 0.8rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .app-nav-tabs {
+        padding-top: 8px;
+    }
+
+    .nav-tab {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+
+    .search-card {
+        padding: 16px;
+    }
+
+    .search-box-wrapper {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-track {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .delivery-result-card {
+        padding: 18px 14px;
+    }
+
+    .result-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .status-badge-container {
+        align-items: flex-start;
+    }
+
+    .recipient-grid {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .address-breakdown-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .navigation-buttons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-nav {
+        padding: 14px 16px;
+    }
+
+    .interactive-map {
+        height: 300px;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .metric-card {
+        padding: 10px;
+    }
+
+    .sequence-item-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px;
+    }
+
+    .seq-actions {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .seq-actions .btn-primary-sm {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* TABLET OPTIMIZATIONS (768px - 1280px) */
 @media (min-width: 768px) {
     .app-wrapper {
         padding: 24px;
@@ -941,45 +1054,4 @@ h1, h2, h3, h4, h5, h6 {
     .interactive-map {
         height: 440px;
     }
-
-    /* Split Screen for Multi-Stop AI Route View on Android Tablet */
-    #sectionAiRoute #aiRouteResults {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-
-    .seq-actions {
-        flex-direction: row;
-    }
-}
-
-/* Tablet Landscape Dashboard Optimization */
-@media (min-width: 900px) and (orientation: landscape) {
-    .app-wrapper {
-        max-width: 1280px;
-    }
-
-    .recipient-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .interactive-map {
-        height: 480px;
-    }
-}
-
-/* Mobile & Small Tablet Portrait Breakpoints */
-@media (max-width: 767px) {
-    .app-wrapper { padding: 12px 10px 30px; }
-    .brand h1 { font-size: 1.25rem; }
-    .header-content { flex-direction: column; align-items: flex-start; }
-    .header-actions { width: 100%; justify-content: space-between; }
-    .search-box-wrapper { flex-direction: column; }
-    .btn-track { justify-content: center; width: 100%; }
-    .recipient-grid { grid-template-columns: 1fr; }
-    .navigation-buttons-grid { grid-template-columns: 1fr; }
-    .result-header { flex-direction: column; align-items: flex-start; }
-    .status-badge-container { align-items: flex-start; }
-    .metrics-grid { grid-template-columns: 1fr 1fr; }
 }
