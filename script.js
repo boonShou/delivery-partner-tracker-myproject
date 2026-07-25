@@ -1,14 +1,14 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Features: "Where Am I?" Live GPS Location Center & Daily Data Reset Engine
+// Mode 3: Rider Own Decision Plan - Full Detailed Parcel Display Engine
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=7')
+        navigator.serviceWorker.register('./sw.js?v=8')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -909,7 +909,7 @@ function initAiRouteMap(sequenceList) {
     }
 }
 
-// Mode 3: Rider Own Decision Plan
+// Mode 3: Rider Own Decision Plan - Renders Full Complete Details
 function renderCustomDecisionPlan() {
     const container = document.getElementById('tamanBreakdownContainer');
     if (!container) return;
@@ -968,22 +968,69 @@ function renderCustomDecisionPlan() {
                 const itemDistKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, p.location.lat, p.location.lng);
                 const formattedItemDist = formatDistanceString(itemDistKm);
 
+                const cleanPhone = p.recipient.phone.replace(/[^0-9]/g, '');
+                const formattedPhone = cleanPhone.startsWith('0') ? '60' + cleanPhone.substring(1) : cleanPhone;
+                const waUrl = `https://wa.me/${formattedPhone}?text=Salam%20${encodeURIComponent(p.recipient.name)},%20saya%20rider%20ParcelExpress%20berkenaan%20resi%20${p.id}.`;
+
                 parcelItemsHtml += `
-                    <div class="street-parcel-item ${isDone ? 'done' : ''}">
-                        <div class="spi-left">
-                            <input type="checkbox" class="seq-checkbox" ${isDone ? 'checked' : ''} onchange="toggleDeliveryComplete('${p.id}')">
-                            <div>
-                                <strong>${p.address.house}</strong> - ${p.recipient.name} 
-                                ${isDone ? '<span class="seq-done-tag">DONE</span>' : ''}
-                                <br><small><i class="fa-solid fa-phone"></i> ${p.recipient.phone} | Resi: ${p.id}</small>
-                                <br><span class="bandar-tag">Bandar: ${p.address.cityBandar || 'Melaka'}</span>
-                                <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedItemDist}</span>
+                    <div class="street-parcel-item-full ${isDone ? 'done' : ''}">
+                        <!-- Top Row: Checkbox, Recipient Name, Status Badge, Resi ID -->
+                        <div class="pcard-top">
+                            <div class="pcard-title-left">
+                                <input type="checkbox" class="seq-checkbox" ${isDone ? 'checked' : ''} onchange="toggleDeliveryComplete('${p.id}')">
+                                <div>
+                                    <h4 class="pcard-name">
+                                        ${p.recipient.name} 
+                                        ${isDone ? '<span class="seq-done-tag"><i class="fa-solid fa-circle-check"></i> COMPLETED</span>' : '<span class="pcard-pending-tag"><i class="fa-solid fa-hourglass-half"></i> PENDING</span>'}
+                                    </h4>
+                                    <span class="pcard-resi"><i class="fa-solid fa-barcode"></i> Resi: <strong>${p.id}</strong></span>
+                                </div>
+                            </div>
+                            <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedItemDist}</span>
+                        </div>
+
+                        <!-- Middle Row: Recipient Phone + Action Pills -->
+                        <div class="pcard-phone-row">
+                            <span class="pcard-phone"><i class="fa-solid fa-phone"></i> ${p.recipient.phone}</span>
+                            <div class="pcard-phone-actions">
+                                <a href="tel:${p.recipient.phone}" class="action-pill call" title="Call Customer"><i class="fa-solid fa-phone"></i> Call</a>
+                                <a href="${waUrl}" target="_blank" class="action-pill whatsapp" title="WhatsApp Customer"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
                             </div>
                         </div>
-                        <div class="spi-actions">
-                            <a href="tel:${p.recipient.phone}" class="btn-primary-sm btn-call-sm" title="Call"><i class="fa-solid fa-phone"></i></a>
-                            <button type="button" class="btn-primary-sm btn-waze-sm" title="Waze" onclick="openSingleWaze(${p.location.lat}, ${p.location.lng}, '${encodedAddr}')"><i class="fa-brands fa-waze"></i></button>
-                            <button type="button" class="btn-primary-sm btn-google-sm" title="Google Maps" onclick="openSingleGoogle(${p.location.lat}, ${p.location.lng}, '${encodedAddr}')"><i class="fa-solid fa-map-pin"></i></button>
+
+                        <!-- Detailed Address Grid -->
+                        <div class="pcard-address-grid">
+                            <div class="pcard-addr-box">
+                                <span class="pcard-addr-label">No. Rumah & Jalan</span>
+                                <span class="pcard-addr-val"><strong>${p.address.house}</strong>, ${p.address.street}</span>
+                            </div>
+                            <div class="pcard-addr-box">
+                                <span class="pcard-addr-label">Taman & Area</span>
+                                <span class="pcard-addr-val">${p.address.area}</span>
+                            </div>
+                            <div class="pcard-addr-box">
+                                <span class="pcard-addr-label">Bandar / City</span>
+                                <span class="pcard-addr-val"><span class="bandar-tag">Bandar: ${p.address.cityBandar || 'Melaka'}</span></span>
+                            </div>
+                            <div class="pcard-addr-box">
+                                <span class="pcard-addr-label">Negeri & Poskod</span>
+                                <span class="pcard-addr-val">${p.address.postcodeCity}, ${p.address.state}</span>
+                            </div>
+                        </div>
+
+                        <!-- Full Combined Address Box -->
+                        <div class="pcard-full-address">
+                            <i class="fa-solid fa-house-chimney"></i> <span>${p.address.full}</span>
+                        </div>
+
+                        <!-- Navigation Deep Links Grid -->
+                        <div class="pcard-nav-bar">
+                            <button type="button" class="btn-primary-sm btn-waze-sm" title="Open Waze Navigation" onclick="openSingleWaze(${p.location.lat}, ${p.location.lng}, '${encodedAddr}')">
+                                <i class="fa-brands fa-waze"></i> <span>Navigate Waze</span>
+                            </button>
+                            <button type="button" class="btn-primary-sm btn-google-sm" title="Open Google Maps Navigation" onclick="openSingleGoogle(${p.location.lat}, ${p.location.lng}, '${encodedAddr}')">
+                                <i class="fa-solid fa-map-pin"></i> <span>Navigate Google Maps</span>
+                            </button>
                         </div>
                     </div>
                 `;
