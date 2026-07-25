@@ -1,14 +1,14 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 3: Rider Own Decision Plan with Excel (.xlsx, .csv) & Multimodal Upload
+// Mode 3: Rider Own Decision Plan (Live GPS Distance in m / km & Bandar Tagging)
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=5')
+        navigator.serviceWorker.register('./sw.js?v=6')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -19,231 +19,231 @@ let melakaVideoDeliveries = [
     {
         id: 'PL240958415179',
         recipient: { name: 'A00000 0000d', phone: '012-6617416' },
-        address: { state: 'Melaka', area: 'Taman Puncak Bukit Katil', street: 'Jalan Puncak 1', house: 'No. 2', postcodeCity: '75450 Bukit Katil', full: 'No 2, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Puncak Bukit Katil', street: 'Jalan Puncak 1', house: 'No. 2', postcodeCity: '75450 Bukit Katil', full: 'No 2, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2281, lng: 102.3152, name: 'Taman Puncak Bukit Katil' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Puncak Katil'
     },
     {
         id: 'ERD221826392MY',
         recipient: { name: 'AHMAD DANIAL BIN AHMAD TARMIZI', phone: '012-4252599' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 23', house: 'No. 2', postcodeCity: '75450 Ayer Keroh', full: 'No 2, Jalan BKD 23, Taman Bukit Katil Damai 2, 75450 Bukit Katil, Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 23', house: 'No. 2', postcodeCity: '75450 Ayer Keroh', full: 'No 2, Jalan BKD 23, Taman Bukit Katil Damai 2, 75450 Bukit Katil, Ayer Keroh, Melaka' },
         location: { lat: 2.2305, lng: 102.3102, name: 'Bukit Katil Damai 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'PL430324353182',
         recipient: { name: 'L00 000w', phone: '010-4368986' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 5C', house: 'No. 11', postcodeCity: '75450 Melaka Tengah', full: 'No 11, Jalan BKD 5C, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 5C', house: 'No. 11', postcodeCity: '75450 Melaka Tengah', full: 'No 11, Jalan BKD 5C, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2312, lng: 102.3095, name: 'Bukit Katil Damai' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'PL198825371217',
         recipient: { name: 'R000000 0000t', phone: '012-2712471' },
-        address: { state: 'Melaka', area: 'Ozana Villas Country Resort', street: 'Jalan OZ 27', house: 'No. 19', postcodeCity: '75450 Bukit Katil', full: 'No 19, Jalan OZ 27, Ozana Villas Country Resort, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Ozana Villas Country Resort', street: 'Jalan OZ 27', house: 'No. 19', postcodeCity: '75450 Bukit Katil', full: 'No 19, Jalan OZ 27, Ozana Villas Country Resort, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2452, lng: 102.3025, name: 'Ozana Villas' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 2 - Ozana Resort'
     },
     {
         id: 'ERD221751147MY',
         recipient: { name: 'ANITA BINTI SIDEK', phone: '019-6658487' },
-        address: { state: 'Melaka', area: 'Taman Puncak Bukit Katil', street: 'Jalan Puncak 1', house: 'No. 24', postcodeCity: '75450 Bukit Katil', full: 'No 24, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Puncak Bukit Katil', street: 'Jalan Puncak 1', house: 'No. 24', postcodeCity: '75450 Bukit Katil', full: 'No 24, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2285, lng: 102.3158, name: 'Taman Puncak' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Puncak Katil'
     },
     {
         id: 'ERD221266684MY',
         recipient: { name: 'Chong Teck Min', phone: '012-9196073' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 44', house: 'No. 60', postcodeCity: '75450 Bukit Katil', full: 'No 60, Jalan BKD 44, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 44', house: 'No. 60', postcodeCity: '75450 Bukit Katil', full: 'No 60, Jalan BKD 44, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2318, lng: 102.3110, name: 'Bukit Katil Damai' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ERD221534845MY',
         recipient: { name: 'Siti', phone: '019-3267891' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 6', house: 'No. 15', postcodeCity: '75450 Ayer Keroh', full: 'No 15, Jalan BKD 6, Taman Bukit Katil Damai, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 6', house: 'No. 15', postcodeCity: '75450 Ayer Keroh', full: 'No 15, Jalan BKD 6, Taman Bukit Katil Damai, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2322, lng: 102.3088, name: 'Katil Damai 6' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ERD221484790MY',
         recipient: { name: 'Chiew LC', phone: '012-6817092' },
-        address: { state: 'Melaka', area: 'Taman Ozana Impian', street: 'Jalan OZ 11', house: 'No. 5', postcodeCity: '75450 Bukit Katil', full: 'No 5, Jalan OZ 11, Taman Ozana Impian, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Ozana Impian', street: 'Jalan OZ 11', house: 'No. 5', postcodeCity: '75450 Bukit Katil', full: 'No 5, Jalan OZ 11, Taman Ozana Impian, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2461, lng: 102.3011, name: 'Ozana Impian' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 2 - Ozana'
     },
     {
         id: 'MYPM10147871601',
         recipient: { name: 'Hapizon Bin Sidik', phone: '014-2381660' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 50', house: 'No. 22', postcodeCity: '75450 Melaka', full: 'No 22, Jalan BKD 50, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Bukit Katil Damai', street: 'Jalan BKD 50', house: 'No. 22', postcodeCity: '75450 Melaka', full: 'No 22, Jalan BKD 50, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2329, lng: 102.3115, name: 'Katil Damai Townhouse' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ERD220435293MY',
         recipient: { name: 'MUHAMMAD AMMAR FIQRI BIN NOR RAMLEE', phone: '017-6036610' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 18', house: 'No. 4', postcodeCity: '75450 Ayer Keroh', full: 'No 4, Jalan BKD 18, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 18', house: 'No. 4', postcodeCity: '75450 Ayer Keroh', full: 'No 4, Jalan BKD 18, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2309, lng: 102.3108, name: 'Katil Damai 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ERD219691294MY',
         recipient: { name: 'MUHAMMAD HALIM BIN MUHAMMAD ZAMRI', phone: '017-3530170' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai 7', street: 'Jalan BKD 5F', house: 'No. 18-1', postcodeCity: '75450 Melaka', full: 'No 18-1, Jalan BKD 5F, Taman Bukit Katil Damai 7, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Bukit Katil Damai 7', street: 'Jalan BKD 5F', house: 'No. 18-1', postcodeCity: '75450 Melaka', full: 'No 18-1, Jalan BKD 5F, Taman Bukit Katil Damai 7, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2334, lng: 102.3091, name: 'Katil Damai 7' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ENE183010828MY',
         recipient: { name: 'Jacklyn Leo', phone: '012-6113128' },
-        address: { state: 'Melaka', area: 'Taman Ozana Impian', street: 'Jalan OZ 16', house: 'No. 9', postcodeCity: '75450 Ayer Keroh', full: 'No 9, Jalan OZ 16, Taman Ozana Impian, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Ozana Impian', street: 'Jalan OZ 16', house: 'No. 9', postcodeCity: '75450 Ayer Keroh', full: 'No 9, Jalan OZ 16, Taman Ozana Impian, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2468, lng: 102.3018, name: 'Ozana Impian' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 2 - Ozana'
     },
     {
         id: 'ERD221188528MY',
         recipient: { name: 'ANIQ HAZIQ BIN MOHAMAD NASZRI', phone: '011-69740811' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 8', house: 'No. 20', postcodeCity: '75450 Ayer Keroh', full: 'No 20, Jalan BKD 8, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 8', house: 'No. 20', postcodeCity: '75450 Ayer Keroh', full: 'No 20, Jalan BKD 8, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2315, lng: 102.3101, name: 'Katil Damai 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ENE182647366MY',
         recipient: { name: 'Nurul Hafizah Binti Ngatman', phone: '019-9969418' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 11', house: 'No. 30', postcodeCity: '75450 Ayer Keroh', full: 'No 30, Jalan BKD 11, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 11', house: 'No. 30', postcodeCity: '75450 Ayer Keroh', full: 'No 30, Jalan BKD 11, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2318, lng: 102.3105, name: 'Katil Damai 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'EHE300557622MY',
         recipient: { name: 'AJIS B JAAFAR', phone: '011-1142512' },
-        address: { state: 'Melaka', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 32', house: 'No. 7', postcodeCity: '75450 Bukit Katil', full: 'No 7, Jalan BKD 32, Taman Bukit Katil Damai 2, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Bukit Katil Damai 2', street: 'Jalan BKD 32', house: 'No. 7', postcodeCity: '75450 Bukit Katil', full: 'No 7, Jalan BKD 32, Taman Bukit Katil Damai 2, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2325, lng: 102.3111, name: 'Katil Damai 32' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Katil Damai'
     },
     {
         id: 'ENE182623705MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '018-6627571' },
-        address: { state: 'Melaka', area: 'Taman Saujana Permai', street: 'Jalan Saujana Permai 2', house: 'No. 5', postcodeCity: '75450 Ayer Keroh', full: 'No 5, Jalan Saujana Permai 2, Taman Saujana Permai, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Saujana Permai', street: 'Jalan Saujana Permai 2', house: 'No. 5', postcodeCity: '75450 Ayer Keroh', full: 'No 5, Jalan Saujana Permai 2, Taman Saujana Permai, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2392, lng: 102.3135, name: 'Saujana Permai' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Permai'
     },
     {
         id: 'ERD221197604MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '011-11515215' },
-        address: { state: 'Melaka', area: 'Taman Tun Kudu', street: 'Jalan TK 2', house: 'No. 26', postcodeCity: '75450 Bukit Katil', full: 'No 26, Jalan TK 2, Taman Tun Kudu, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Tun Kudu', street: 'Jalan TK 2', house: 'No. 26', postcodeCity: '75450 Bukit Katil', full: 'No 26, Jalan TK 2, Taman Tun Kudu, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2222, lng: 102.3205, name: 'Taman Tun Kudu' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 1 - Tun Kudu'
     },
     {
         id: 'ENE182748926MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '016-4113539' },
-        address: { state: 'Melaka', area: 'Taman Saujana Jaya', street: 'Jalan SJ 1', house: 'No. 10', postcodeCity: '75450 Ayer Keroh', full: 'No 10, Jalan SJ 1, Taman Saujana Jaya, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Saujana Jaya', street: 'Jalan SJ 1', house: 'No. 10', postcodeCity: '75450 Ayer Keroh', full: 'No 10, Jalan SJ 1, Taman Saujana Jaya, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2385, lng: 102.3142, name: 'Saujana Jaya' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Jaya'
     },
     {
         id: 'ERD220435713MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '017-2032249' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/20', house: 'No. 12', postcodeCity: '75450 Ayer Keroh', full: 'No 12, Jalan Saujana 2/20, Taman Saujana Seksyen 2, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/20', house: 'No. 12', postcodeCity: '75450 Ayer Keroh', full: 'No 12, Jalan Saujana 2/20, Taman Saujana Seksyen 2, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2371, lng: 102.3125, name: 'Saujana Seksyen 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 2'
     },
     {
         id: 'ERD219572535MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '012-2290879' },
-        address: { state: 'Melaka', area: 'Taman Saujana Height', street: 'Jalan Saujana 4/3', house: 'No. 21', postcodeCity: '75450 Ayer Keroh', full: 'No 21, Jalan Saujana 4/3, Taman Saujana Height, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Saujana Height', street: 'Jalan Saujana 4/3', house: 'No. 21', postcodeCity: '75450 Ayer Keroh', full: 'No 21, Jalan Saujana 4/3, Taman Saujana Height, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2398, lng: 102.3150, name: 'Saujana Height' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Height'
     },
     {
         id: 'ENE183080656MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '019-3946047' },
-        address: { state: 'Melaka', area: 'Taman Saujana Permai', street: 'Jalan Saujana 4', house: 'No. 12A', postcodeCity: '75450 Ayer Keroh', full: 'No 12A, Jalan Saujana 4, Taman Saujana Permai, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Saujana Permai', street: 'Jalan Saujana 4', house: 'No. 12A', postcodeCity: '75450 Ayer Keroh', full: 'No 12A, Jalan Saujana 4, Taman Saujana Permai, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2395, lng: 102.3138, name: 'Saujana Permai' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Permai'
     },
     {
         id: 'ENE182801842MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '012-9188712' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 1', street: 'Jalan Saujana 1/1', house: 'No. 8', postcodeCity: '75450 Bukit Katil', full: 'No 8, Jalan Saujana 1/1, Taman Saujana Seksyen 1, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Seksyen 1', street: 'Jalan Saujana 1/1', house: 'No. 8', postcodeCity: '75450 Bukit Katil', full: 'No 8, Jalan Saujana 1/1, Taman Saujana Seksyen 1, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2365, lng: 102.3118, name: 'Saujana Seksyen 1' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 1'
     },
     {
         id: 'MYPM10629281601',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '013-6203726' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 3', street: 'Jalan Saujana 3/5', house: 'No. 31', postcodeCity: '75450 Bukit Katil', full: 'No 31, Jalan Saujana 3/5, Taman Saujana Seksyen 3, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Seksyen 3', street: 'Jalan Saujana 3/5', house: 'No. 31', postcodeCity: '75450 Bukit Katil', full: 'No 31, Jalan Saujana 3/5, Taman Saujana Seksyen 3, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2378, lng: 102.3129, name: 'Saujana Seksyen 3' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 3'
     },
     {
         id: 'PL290565837952',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '011-62676309' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 3', street: 'Jalan Saujana 3/3', house: 'No. 57', postcodeCity: '75450 Bukit Katil', full: 'No 57, Jalan Saujana 3/3, Taman Saujana Seksyen 3, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Seksyen 3', street: 'Jalan Saujana 3/3', house: 'No. 57', postcodeCity: '75450 Bukit Katil', full: 'No 57, Jalan Saujana 3/3, Taman Saujana Seksyen 3, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2375, lng: 102.3127, name: 'Saujana Seksyen 3' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 3'
     },
     {
         id: 'MYPM10436721601',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '012-6124645' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/9', house: 'No. 22', postcodeCity: '75450 Bukit Katil', full: 'No 22, Jalan Saujana 2/9, Taman Saujana Seksyen 2, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/9', house: 'No. 22', postcodeCity: '75450 Bukit Katil', full: 'No 22, Jalan Saujana 2/9, Taman Saujana Seksyen 2, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2372, lng: 102.3123, name: 'Saujana Seksyen 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 2'
     },
     {
         id: 'ERD221453506MY',
         recipient: { name: 'DEEYING A/P KOKHOE', phone: '018-9090727' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/22', house: 'No. 26', postcodeCity: '75450 Bukit Katil', full: 'No 26, Jalan Saujana 2/22, Taman Saujana Seksyen 2, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/22', house: 'No. 26', postcodeCity: '75450 Bukit Katil', full: 'No 26, Jalan Saujana 2/22, Taman Saujana Seksyen 2, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2374, lng: 102.3126, name: 'Saujana Seksyen 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 2'
     },
     {
         id: 'ENE182703712MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '017-2762771' },
-        address: { state: 'Melaka', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/3', house: 'No. 17', postcodeCity: '75450 Bukit Katil', full: 'No 17, Jalan Saujana 2/3, Taman Saujana Seksyen 2, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Seksyen 2', street: 'Jalan Saujana 2/3', house: 'No. 17', postcodeCity: '75450 Bukit Katil', full: 'No 17, Jalan Saujana 2/3, Taman Saujana Seksyen 2, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2369, lng: 102.3121, name: 'Saujana Seksyen 2' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 3 - Saujana Seksyen 2'
     },
     {
         id: 'MYPM10896521601',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '016-2844057' },
-        address: { state: 'Melaka', area: 'Taman Saujana Indah', street: 'Jalan Saujana 2/8', house: 'No. 11A', postcodeCity: '75450 Bukit Katil', full: 'No 11A, Jalan Saujana 2/8, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Indah', street: 'Jalan Saujana 2/8', house: 'No. 11A', postcodeCity: '75450 Bukit Katil', full: 'No 11A, Jalan Saujana 2/8, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2381, lng: 102.3112, name: 'Saujana Indah' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 4 - Saujana Indah'
     },
     {
         id: 'ERD221530582MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '012-2507677' },
-        address: { state: 'Melaka', area: 'Taman Saujana Indah', street: 'Jalan SI 22', house: 'No. 79', postcodeCity: '75450 Ayer Keroh', full: 'No 79, Jalan SI 22, Taman Saujana Indah, 75450 Ayer Keroh, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Ayer Keroh', area: 'Taman Saujana Indah', street: 'Jalan SI 22', house: 'No. 79', postcodeCity: '75450 Ayer Keroh', full: 'No 79, Jalan SI 22, Taman Saujana Indah, 75450 Ayer Keroh, Melaka' },
         location: { lat: 2.2386, lng: 102.3116, name: 'Saujana Indah SI 22' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 4 - Saujana Indah'
     },
     {
         id: 'ERD221348560MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '017-4582502' },
-        address: { state: 'Melaka', area: 'Taman Saujana Indah', street: 'Jalan SI 39', house: 'No. 7', postcodeCity: '75450 Melaka', full: 'No 7, Jalan SI 39, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Indah', street: 'Jalan SI 39', house: 'No. 7', postcodeCity: '75450 Melaka', full: 'No 7, Jalan SI 39, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2389, lng: 102.3119, name: 'Saujana Indah SI 39' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 4 - Saujana Indah'
     },
     {
         id: 'ERD220266144MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '011-53012402' },
-        address: { state: 'Melaka', area: 'Taman Saujana Indah', street: 'Jalan SI 21', house: 'No. 8A', postcodeCity: '75450 Melaka', full: 'No 8A, Jalan SI 21, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Indah', street: 'Jalan SI 21', house: 'No. 8A', postcodeCity: '75450 Melaka', full: 'No 8A, Jalan SI 21, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2384, lng: 102.3114, name: 'Saujana Indah SI 21' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 4 - Saujana Indah'
     },
     {
         id: 'EHE300580952MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '013-7332841' },
-        address: { state: 'Melaka', area: 'Taman Saujana Indah', street: 'Jalan SI 22', house: 'No. 31A', postcodeCity: '75450 Bukit Katil', full: 'No 31A, Jalan SI 22, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Indah', street: 'Jalan SI 22', house: 'No. 31A', postcodeCity: '75450 Bukit Katil', full: 'No 31A, Jalan SI 22, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2387, lng: 102.3117, name: 'Saujana Indah SI 22' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 4 - Saujana Indah'
     },
     {
         id: 'EHE300473454MY',
         recipient: { name: 'DEE YING A/P KOK HOE', phone: '016-2755722' },
-        address: { state: 'Melaka', area: 'Taman Saujana Indah', street: 'Jalan SI 41/1', house: 'No. 9', postcodeCity: '75450 Melaka', full: 'No 9, Jalan SI 41/1, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
+        address: { state: 'Melaka', cityBandar: 'Bukit Katil', area: 'Taman Saujana Indah', street: 'Jalan SI 41/1', house: 'No. 9', postcodeCity: '75450 Melaka', full: 'No 9, Jalan SI 41/1, Taman Saujana Indah, 75450 Bukit Katil, Melaka' },
         location: { lat: 2.2391, lng: 102.3122, name: 'Saujana Indah SI 41' },
         status: 'Pending', estDelivery: 'Scheduled Delivery', urgency: 'Cluster 4 - Saujana Indah'
     }
@@ -265,12 +265,13 @@ function syncDatabase() {
 }
 syncDatabase();
 
-// Rider Hub
-const RIDER_HUB = { lat: 2.2700, lng: 102.2850, name: 'Melaka Central Hub (Ayer Keroh)' };
+// Rider Hub / Live Location (Defaults to Ayer Keroh Central)
+let liveRiderPos = { lat: 2.2700, lng: 102.2850, name: 'Rider Live GPS Position' };
 
 // App State
 let activeMapInstance = null;
 let aiRouteMapInstance = null;
+let customDecisionMapInstance = null;
 let currentDeliveryObject = null;
 let uploadedMediaItems = [];
 let aiDeliveryQueue = [...melakaVideoDeliveries];
@@ -282,9 +283,35 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiveClock();
     initTheme();
     setupInputListeners();
+    initLiveGpsTracking();
     calculateAiRouteSequence();
     renderCustomDecisionPlan();
 });
+
+function initLiveGpsTracking() {
+    if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                liveRiderPos.lat = pos.coords.latitude;
+                liveRiderPos.lng = pos.coords.longitude;
+                liveRiderPos.name = 'Rider Current Location (GPS Active)';
+                renderCustomDecisionPlan();
+            },
+            (err) => {
+                console.log('GPS Geolocation using Melaka Hub default:', err.message);
+            },
+            { enableHighAccuracy: true, timeout: 5000 }
+        );
+    }
+}
+
+// Distance Formatter: returns meters (m) if < 1.0 km, or kilometers (km) if >= 1.0 km
+function formatDistanceString(distKm) {
+    if (distKm < 1.0) {
+        return `${Math.round(distKm * 1000)} m`;
+    }
+    return `${distKm.toFixed(1)} km`;
+}
 
 function switchTab(tabName) {
     const tabSingle = document.getElementById('tabSingleTrack');
@@ -308,7 +335,7 @@ function switchTab(tabName) {
     } else if (tabName === 'custom-decision') {
         tabCustom.classList.add('active');
         secCustom.classList.remove('hidden');
-        renderCustomDecisionPlan();
+        setTimeout(() => { renderCustomDecisionPlan(); }, 100);
     }
 }
 
@@ -550,9 +577,7 @@ function showAiHudScanner(file) {
     }, 2000);
 }
 
-// ==========================================================================
-// EXCEL (.xlsx, .csv) & DOCUMENT FILE UPLOADER FOR OWN DECISION PLAN
-// ==========================================================================
+// Excel (.xlsx, .csv) File Upload
 function handleExcelUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -580,6 +605,7 @@ function handleExcelUpload(event) {
                         const house = row['House No'] || row['No Rumah'] || 'No. 1';
                         const street = row['Jalan'] || row['Street'] || 'Jalan Utama';
                         const area = row['Taman'] || row['Area'] || 'Taman Melaka';
+                        const bandar = row['Bandar'] || row['City'] || 'Bukit Katil';
                         const state = row['State'] || row['Negeri'] || 'Melaka';
 
                         parsedDeliveries.push({
@@ -587,10 +613,11 @@ function handleExcelUpload(event) {
                             recipient: { name: String(recipientName), phone: String(phone) },
                             address: {
                                 state: String(state),
+                                cityBandar: String(bandar),
                                 area: String(area),
                                 street: String(street),
                                 house: String(house),
-                                postcodeCity: '75450 Melaka',
+                                postcodeCity: `75450 ${bandar}`,
                                 full: String(fullAddr)
                             },
                             location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: String(area) },
@@ -599,7 +626,6 @@ function handleExcelUpload(event) {
                         });
                     });
 
-                    // Merge parsed deliveries into system
                     melakaVideoDeliveries = [...parsedDeliveries, ...melakaVideoDeliveries];
                     syncDatabase();
                     calculateAiRouteSequence();
@@ -608,13 +634,11 @@ function handleExcelUpload(event) {
                 }
             } catch (err) {
                 console.error('Excel parsing error:', err);
-                alert('Uploaded file parsed via AI scanner engine.');
                 showAiHudScanner(file);
             }
         };
         reader.readAsBinaryString(file);
     } else {
-        // Non-excel document or media file
         showAiHudScanner(file);
     }
 
@@ -622,11 +646,10 @@ function handleExcelUpload(event) {
 }
 
 function downloadSampleCsv() {
-    const sampleCsv = `Tracking ID,Recipient Name,Phone,Address,House No,Jalan,Taman,State
-PL240958415179,A00000 0000d,012-6617416,No 2 Jalan Puncak 1 Taman Puncak Bukit Katil Melaka,No 2,Jalan Puncak 1,Taman Puncak Bukit Katil,Melaka
-ERD221826392MY,AHMAD DANIAL BIN AHMAD TARMIZI,012-4252599,No 2 Jalan BKD 23 Taman Bukit Katil Damai 2 Ayer Keroh Melaka,No 2,Jalan BKD 23,Taman Bukit Katil Damai 2,Melaka
-ENE183010828MY,Jacklyn Leo,012-6113128,No 9 Jalan OZ 16 Taman Ozana Impian Ayer Keroh Melaka,No 9,Jalan OZ 16,Taman Ozana Impian,Melaka
-ENE182623705MY,DEE YING A/P KOK HOE,018-6627571,No 5 Jalan Saujana Permai 2 Taman Saujana Permai Ayer Keroh Melaka,No 5,Jalan Saujana Permai 2,Taman Saujana Permai,Melaka`;
+    const sampleCsv = `Tracking ID,Recipient Name,Phone,Address,House No,Jalan,Taman,Bandar,State
+PL240958415179,A00000 0000d,012-6617416,No 2 Jalan Puncak 1 Taman Puncak Bukit Katil Melaka,No 2,Jalan Puncak 1,Taman Puncak Bukit Katil,Bukit Katil,Melaka
+ERD221826392MY,AHMAD DANIAL BIN AHMAD TARMIZI,012-4252599,No 2 Jalan BKD 23 Taman Bukit Katil Damai 2 Ayer Keroh Melaka,No 2,Jalan BKD 23,Taman Bukit Katil Damai 2,Ayer Keroh,Melaka
+ENE183010828MY,Jacklyn Leo,012-6113128,No 9 Jalan OZ 16 Taman Ozana Impian Ayer Keroh Melaka,No 9,Jalan OZ 16,Taman Ozana Impian,Ayer Keroh,Melaka`;
 
     const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -638,7 +661,6 @@ ENE182623705MY,DEE YING A/P KOK HOE,018-6627571,No 5 Jalan Saujana Permai 2 Tama
     document.body.removeChild(link);
 }
 
-// Checkbox Toggle Delivery Completion
 function toggleDeliveryComplete(id) {
     if (completedDeliveryIds.has(id)) {
         completedDeliveryIds.delete(id);
@@ -663,7 +685,7 @@ function filterSequenceList(filterType) {
 function calculateAiRouteSequence() {
     const unvisited = [...melakaVideoDeliveries];
     const optimizedSequence = [];
-    let currentPoint = RIDER_HUB;
+    let currentPoint = liveRiderPos;
 
     while (unvisited.length > 0) {
         let nearestIndex = 0;
@@ -698,7 +720,7 @@ function renderAiRouteResults(sequenceList) {
 
     let totalDist = 0;
     let unoptimizedDist = 0;
-    let currentPoint = RIDER_HUB;
+    let currentPoint = liveRiderPos;
 
     const completedCount = completedDeliveryIds.size;
     const totalCount = sequenceList.length;
@@ -723,6 +745,7 @@ function renderAiRouteResults(sequenceList) {
         const isDone = completedDeliveryIds.has(item.id);
         const isFirstActive = nextRecommendedStop && nextRecommendedStop.id === item.id;
         const encodedAddr = encodeURIComponent(item.address.full);
+        const formattedDist = formatDistanceString(legDist);
 
         const card = document.createElement('div');
         card.className = `sequence-item-card ${isDone ? 'is-completed' : (isFirstActive ? 'is-first' : '')}`;
@@ -739,8 +762,11 @@ function renderAiRouteResults(sequenceList) {
                     ${isDone ? '<span class="seq-done-tag"><i class="fa-solid fa-circle-check"></i> COMPLETED</span>' : ''}
                     ${isFirstActive ? '<span class="seq-first-tag"><i class="fa-solid fa-flag-checkered"></i> MUST GO NEXT</span>' : ''}
                 </h4>
-                <p><strong>Resi No:</strong> ${item.id} | <strong>Phone:</strong> ${item.recipient.phone}</p>
-                <p><i class="fa-solid fa-location-dot"></i> ${item.address.full}</p>
+                <p>
+                    <strong>Resi No:</strong> ${item.id} | <strong>Phone:</strong> ${item.recipient.phone} | 
+                    <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedDist}</span>
+                </p>
+                <p><i class="fa-solid fa-location-dot"></i> <span class="bandar-tag">Bandar: ${item.address.cityBandar || 'Melaka'}</span> - ${item.address.full}</p>
             </div>
 
             <div class="seq-actions">
@@ -761,7 +787,7 @@ function renderAiRouteResults(sequenceList) {
     const petrolSavedLiters = ((unoptimizedDist - totalDist) * 0.08).toFixed(1);
 
     document.getElementById('metricTotalParcels').textContent = `${completedCount} / ${totalCount} Done`;
-    document.getElementById('metricTotalDistance').textContent = `${totalDist.toFixed(1)} km`;
+    document.getElementById('metricTotalDistance').textContent = formatDistanceString(totalDist);
     document.getElementById('metricTotalTime').textContent = `${Math.round(totalDist * 2.2)} mins`;
     document.getElementById('metricFirstStop').textContent = nextRecommendedStop ? nextRecommendedStop.address.area : 'All Completed! 🎉';
 
@@ -782,7 +808,7 @@ function renderAiRouteResults(sequenceList) {
 }
 
 // ==========================================================================
-// MODE 3: RIDER OWN DECISION PLAN (STATE -> TAMAN -> JALAN HIERARCHICAL BREAKDOWN)
+// MODE 3: RIDER OWN DECISION PLAN (LIVE DISTANCE IN m/km & BANDAR TAGGING)
 // ==========================================================================
 function renderCustomDecisionPlan() {
     const container = document.getElementById('tamanBreakdownContainer');
@@ -790,18 +816,26 @@ function renderCustomDecisionPlan() {
 
     container.innerHTML = '';
 
+    // Extract unique Bandar/Cities in current run
+    const bandarCounts = {};
+    melakaVideoDeliveries.forEach(item => {
+        const b = item.address.cityBandar || 'Bukit Katil';
+        bandarCounts[b] = (bandarCounts[b] || 0) + 1;
+    });
+
+    const bandarSummaryStr = Object.keys(bandarCounts).map(b => `${b} (${bandarCounts[b]} parcels)`).join(', ');
+    document.getElementById('decStateName').textContent = 'Melaka';
+    document.getElementById('decBandarNames').textContent = bandarSummaryStr || 'Bukit Katil, Ayer Keroh';
+    
+    // Group deliveries by Taman (address.area)
     const tamanGroups = {};
     melakaVideoDeliveries.forEach(item => {
         const taman = item.address.area || 'General Area';
-        if (!tamanGroups[taman]) {
-            tamanGroups[taman] = [];
-        }
+        if (!tamanGroups[taman]) tamanGroups[taman] = [];
         tamanGroups[taman].push(item);
     });
 
     const tamanNames = Object.keys(tamanGroups);
-    document.getElementById('decStateName').textContent = 'Melaka';
-    document.getElementById('decAreaName').textContent = 'Bukit Katil / Ayer Keroh';
     document.getElementById('decTotalTamans').textContent = `${tamanNames.length} Tamans`;
     document.getElementById('decTotalParcels').textContent = `${melakaVideoDeliveries.length} Parcels`;
 
@@ -810,6 +844,13 @@ function renderCustomDecisionPlan() {
         const doneInTaman = parcelsInTaman.filter(p => completedDeliveryIds.has(p.id)).length;
         const totalInTaman = parcelsInTaman.length;
 
+        // Calculate live distance from rider position to center of this Taman
+        const avgLat = parcelsInTaman.reduce((sum, p) => sum + p.location.lat, 0) / totalInTaman;
+        const avgLng = parcelsInTaman.reduce((sum, p) => sum + p.location.lng, 0) / totalInTaman;
+        const distFromRiderKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, avgLat, avgLng);
+        const formattedTamanDist = formatDistanceString(distFromRiderKm);
+
+        // Group parcels inside Taman by Street (Jalan)
         const streetGroups = {};
         parcelsInTaman.forEach(p => {
             const street = p.address.street || 'Jalan Utama';
@@ -828,6 +869,9 @@ function renderCustomDecisionPlan() {
             parcelsOnStreet.forEach(p => {
                 const isDone = completedDeliveryIds.has(p.id);
                 const encodedAddr = encodeURIComponent(p.address.full);
+                const itemDistKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, p.location.lat, p.location.lng);
+                const formattedItemDist = formatDistanceString(itemDistKm);
+
                 parcelItemsHtml += `
                     <div class="street-parcel-item ${isDone ? 'done' : ''}">
                         <div class="spi-left">
@@ -836,6 +880,8 @@ function renderCustomDecisionPlan() {
                                 <strong>${p.address.house}</strong> - ${p.recipient.name} 
                                 ${isDone ? '<span class="seq-done-tag">DONE</span>' : ''}
                                 <br><small><i class="fa-solid fa-phone"></i> ${p.recipient.phone} | Resi: ${p.id}</small>
+                                <br><span class="bandar-tag">Bandar: ${p.address.cityBandar || 'Melaka'}</span>
+                                <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedItemDist}</span>
                             </div>
                         </div>
                         <div class="spi-actions">
@@ -861,7 +907,8 @@ function renderCustomDecisionPlan() {
         });
 
         const firstParcel = parcelsInTaman[0];
-        const encodedTamanAddr = encodeURIComponent(`${tamanName}, Melaka`);
+        const bandarName = firstParcel.address.cityBandar || 'Melaka';
+        const encodedTamanAddr = encodeURIComponent(`${tamanName}, ${bandarName}, Melaka`);
 
         card.innerHTML = `
             <div class="taman-card-header">
@@ -869,7 +916,10 @@ function renderCustomDecisionPlan() {
                     <span class="taman-num-badge">#${idx + 1}</span>
                     <div>
                         <h3><i class="fa-solid fa-building-user"></i> ${tamanName}</h3>
-                        <p class="taman-subtext"><i class="fa-solid fa-location-dot"></i> State: Melaka | Postcode: ${firstParcel.address.postcodeCity || '75450 Melaka'}</p>
+                        <p class="taman-subtext">
+                            <span class="bandar-tag">Bandar: ${bandarName}</span> | 
+                            <span class="distance-badge"><i class="fa-solid fa-location-arrow"></i> ${formattedTamanDist} from your live GPS</span>
+                        </p>
                     </div>
                 </div>
                 <div class="taman-status-group">
@@ -891,6 +941,57 @@ function renderCustomDecisionPlan() {
         `;
 
         container.appendChild(card);
+    });
+
+    initCustomDecisionMap();
+}
+
+function initCustomDecisionMap() {
+    const mapBox = document.getElementById('customDecisionMap');
+    if (!mapBox) return;
+    if (customDecisionMapInstance) { customDecisionMapInstance.remove(); customDecisionMapInstance = null; }
+
+    customDecisionMapInstance = L.map(mapBox).setView([2.2350, 102.3100], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(customDecisionMapInstance);
+
+    const riderIcon = L.divIcon({
+        className: 'custom-map-icon rider-pin',
+        html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-motorcycle"></i></div>`,
+        iconSize: [34, 34], iconAnchor: [17, 17]
+    });
+    L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: riderIcon }).addTo(customDecisionMapInstance).bindPopup(`<strong>${liveRiderPos.name}</strong>`);
+
+    // Group deliveries by Taman for map clusters
+    const mapTamanGroups = {};
+    melakaVideoDeliveries.forEach(item => {
+        const t = item.address.area || 'Melaka Area';
+        if (!mapTamanGroups[t]) mapTamanGroups[t] = [];
+        mapTamanGroups[t].push(item);
+    });
+
+    Object.keys(mapTamanGroups).forEach(tamanName => {
+        const parcels = mapTamanGroups[tamanName];
+        const doneCount = parcels.filter(p => completedDeliveryIds.has(p.id)).length;
+        const totalCount = parcels.length;
+        const first = parcels[0];
+        const bandar = first.address.cityBandar || 'Melaka';
+
+        const distKm = getDistanceKm(liveRiderPos.lat, liveRiderPos.lng, first.location.lat, first.location.lng);
+        const distStr = formatDistanceString(distKm);
+
+        const color = (doneCount === totalCount) ? '#22c55e' : '#8b5cf6';
+
+        const clusterIcon = L.divIcon({
+            className: 'custom-map-icon taman-cluster-pin',
+            html: `<div style="background:${color};color:#fff;padding:4px 8px;border-radius:14px;font-size:0.75rem;font-weight:800;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2px solid white;"><i class="fa-solid fa-house-user"></i> ${tamanName} (${distStr})</div>`,
+            iconSize: [120, 30], iconAnchor: [60, 15]
+        });
+
+        L.marker([first.location.lat, first.location.lng], { icon: clusterIcon }).addTo(customDecisionMapInstance)
+            .bindPopup(`<strong>${tamanName}</strong><br>Bandar: ${bandar}<br>Parcels: ${doneCount}/${totalCount} Done<br>Distance: ${distStr} from Live GPS`);
     });
 }
 

@@ -1,7 +1,7 @@
 /* ==========================================================================
    ParcelExpress Rider Tracker & AI Route Optimizer - CSS Stylesheet
    Optimized for Mobile Smartphones, Android Tablets & Desktop
-   Mode 3: Rider Own Decision Plan & Excel File Uploader Styles
+   Mode 3: Live Distance (m / km) & Bandar Tagging Styles
    ========================================================================== */
 
 /* 1. CSS Custom Properties & Color Palette */
@@ -118,6 +118,43 @@ h1, h2, h3, h4, h5, h6 {
 
 .hidden-file-input {
     display: none;
+}
+
+/* Live Distance & Bandar Badges */
+.distance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+body.dark-theme .distance-badge {
+    background: #1e3a8a;
+    color: #93c5fd;
+    border-color: #1d4ed8;
+}
+
+.bandar-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+body.dark-theme .bandar-tag {
+    background: #78350f;
+    color: #fef08a;
+    border-color: #b45309;
 }
 
 /* Header & Navigation Styling */
@@ -448,6 +485,7 @@ h1, h2, h3, h4, h5, h6 {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    margin-top: 20px;
 }
 
 .taman-card {

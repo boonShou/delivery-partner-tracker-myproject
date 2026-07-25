@@ -25,8 +25,8 @@
     <!-- Leaflet CSS for Live Interactive Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-    <!-- Custom CSS (v5 Cache-Buster) -->
-    <link rel="stylesheet" href="style.css?v=5">
+    <!-- Custom CSS (v6 Cache-Buster) -->
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="light-theme">
 
@@ -475,8 +475,8 @@
                 <!-- Decision Plan Header & Excel / Document Upload Card -->
                 <section class="search-card decision-header-card">
                     <div class="search-header">
-                        <h2><i class="fa-solid fa-sliders"></i> Rider Own Decision Plan (State, Area & Taman Breakdown)</h2>
-                        <p>Upload Excel manifests (`.xlsx`, `.xls`, `.csv`) or any document format. The system automatically categorizes your run by <strong>State</strong>, <strong>Taman</strong>, and <strong>Jalan (Street)</strong>!</p>
+                        <h2><i class="fa-solid fa-sliders"></i> Rider Own Decision Plan (Live Distance in m / km & Multi-Bandar Tagging)</h2>
+                        <p>Calculates live distance in <strong>meters (m)</strong> and <strong>kilometers (km)</strong> from your current GPS position to each Taman & Bandar area (e.g. <strong>Bukit Katil</strong>, <strong>Ayer Keroh</strong>)!</p>
                     </div>
 
                     <!-- Excel & Document File Dropzone -->
@@ -502,15 +502,15 @@
                         </button>
                     </div>
 
-                    <!-- State & Area Overview Metrics -->
+                    <!-- State, Area & Multi-Bandar Overview Metrics -->
                     <div class="decision-metrics-bar">
                         <div class="d-metric-item">
                             <span class="d-label"><i class="fa-solid fa-map"></i> State</span>
                             <strong class="d-value" id="decStateName">Melaka</strong>
                         </div>
-                        <div class="d-metric-item">
-                            <span class="d-label"><i class="fa-solid fa-city"></i> Target Area</span>
-                            <strong class="d-value" id="decAreaName">Bukit Katil / Ayer Keroh</strong>
+                        <div class="d-metric-item highlight">
+                            <span class="d-label"><i class="fa-solid fa-city"></i> Cities / Bandar Tagged</span>
+                            <strong class="d-value" id="decBandarNames">Bukit Katil, Ayer Keroh</strong>
                         </div>
                         <div class="d-metric-item">
                             <span class="d-label"><i class="fa-solid fa-house-user"></i> Total Tamans</span>
@@ -519,6 +519,22 @@
                         <div class="d-metric-item highlight">
                             <span class="d-label"><i class="fa-solid fa-boxes-packing"></i> Total Run Parcels</span>
                             <strong class="d-value" id="decTotalParcels">33 Parcels</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Interactive Decision Cluster Map (Mode 3 Map) -->
+                <section class="info-section map-wrapper">
+                    <div class="section-title">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <h3>Interactive Live GPS Decision Map (Live Position to Bandar & Taman Clusters)</h3>
+                    </div>
+
+                    <div class="map-container-box">
+                        <div id="customDecisionMap" class="interactive-map"></div>
+                        <div class="map-overlay-info">
+                            <span><i class="fa-solid fa-motorcycle color-blue"></i> Live Rider Position</span>
+                            <span><i class="fa-solid fa-location-dot color-red"></i> Bandar & Taman Parcels (m / km)</span>
                         </div>
                     </div>
                 </section>
@@ -553,7 +569,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Leaflet JS for Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- App Script (v5 Cache-Buster) -->
-    <script src="script.js?v=5"></script>
+    <!-- App Script (v6 Cache-Buster) -->
+    <script src="script.js?v=6"></script>
 </body>
 </html>
