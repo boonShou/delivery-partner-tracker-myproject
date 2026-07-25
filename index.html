@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delivery Partner Express Tracker | Track No. Resi & Navigation</title>
+    <title>ParcelExpress AI | Delivery Partner Tracker & AI Route Optimizer</title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,8 +30,8 @@
                         <i class="fa-solid fa-truck-fast"></i>
                     </div>
                     <div>
-                        <h1>ParcelExpress <span class="badge-pro">Rider Hub</span></h1>
-                        <p class="subtitle">Delivery Partner & Customer Tracking Portal</p>
+                        <h1>ParcelExpress <span class="badge-ai"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Vision + Route</span></h1>
+                        <p class="subtitle">Delivery Partner Video/Image AI Scanner & Route Optimizer ("Where Go First")</p>
                     </div>
                 </div>
                 <div class="header-actions">
@@ -41,230 +41,411 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Mode Selector Navigation Bar -->
+            <nav class="app-nav-tabs">
+                <button class="nav-tab active" id="tabSingleTrack" onclick="switchTab('single')">
+                    <i class="fa-solid fa-barcode"></i> Track Single Resi
+                </button>
+                <button class="nav-tab" id="tabAiRoute" onclick="switchTab('ai-route')">
+                    <i class="fa-solid fa-route"></i> AI Video/Image Scanner & Route Priority ("Where Go First")
+                </button>
+            </nav>
         </header>
 
-        <!-- Main Content -->
+        <!-- Main Content Container -->
         <main class="main-container">
 
-            <!-- Search Section -->
-            <section class="search-card">
-                <div class="search-header">
-                    <h2><i class="fa-solid fa-magnifying-glass-location"></i> Track Parcel by ID Number</h2>
-                    <p>Enter No. Resi / Consignment Number or upload shipping label image/video</p>
-                </div>
+            <!-- ================= MODE 1: SINGLE TRACKING SECTION ================= -->
+            <div id="sectionSingleTracking" class="tab-content active">
                 
-                <div class="search-box-wrapper">
-                    <div class="search-input-group">
-                        <i class="fa-solid fa-barcode search-icon"></i>
-                        <input type="text" id="trackingInput" placeholder="e.g. TRK123456, MY987654321..." autocomplete="off" spellcheck="false" />
-                        <button type="button" class="btn-clear" id="btnClearInput" title="Clear input" style="display: none;">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                    <button type="button" class="btn-track" id="btnTrack" onclick="trackDelivery()">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Track Parcel</span>
-                    </button>
-                </div>
-
-                <!-- Sample Quick IDs -->
-                <div class="quick-samples">
-                    <span class="sample-label"><i class="fa-solid fa-lightbulb"></i> Try Sample IDs:</span>
-                    <button class="sample-chip" onclick="quickTrack('TRK123456')">TRK123456 (Selangor)</button>
-                    <button class="sample-chip" onclick="quickTrack('TRK789012')">TRK789012 (KL - Delivered)</button>
-                    <button class="sample-chip" onclick="quickTrack('TRK456789')">TRK456789 (Penang)</button>
-                    <button class="sample-chip" onclick="quickTrack('MY987654321')">MY987654321 (Johor - Out for Delivery)</button>
-                </div>
-            </section>
-
-            <!-- Skeleton Loader -->
-            <div id="loadingState" class="loading-container" style="display: none;">
-                <div class="skeleton-card">
-                    <div class="skeleton-line title"></div>
-                    <div class="skeleton-grid">
-                        <div class="skeleton-box"></div>
-                        <div class="skeleton-box"></div>
-                    </div>
-                    <div class="skeleton-line map"></div>
-                </div>
-                <div class="loading-text">
-                    <i class="fa-solid fa-circle-notch fa-spin"></i> Fetching live shipment details...
-                </div>
-            </div>
-
-            <!-- Error Message State -->
-            <div id="errorState" class="error-card" style="display: none;">
-                <div class="error-icon">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div class="error-details">
-                    <h3>Tracking ID Not Found</h3>
-                    <p id="errorMessageText">The No. Resi number entered could not be found in our delivery database. Please verify the code and try again.</p>
-                    <div class="error-actions">
-                        <button class="btn-secondary" onclick="quickTrack('TRK123456')">
-                            <i class="fa-solid fa-arrow-rotate-left"></i> Try Demo Sample ID
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Delivery Details Result Card -->
-            <div id="deliveryCard" class="delivery-result-card" style="display: none;">
-                
-                <!-- Status Bar Header -->
-                <div class="result-header">
-                    <div class="result-id-group">
-                        <span class="id-label">Tracking No. (Resi)</span>
-                        <h2 class="id-value" id="resTrackingId">TRK123456</h2>
-                    </div>
-                    <div class="status-badge-container">
-                        <span id="statusBadge" class="status-badge status-in-transit">
-                            <i class="fa-solid fa-truck-moving"></i> In Transit
-                        </span>
-                        <span class="est-delivery" id="estDelivery"><i class="fa-regular fa-clock"></i> Est. Delivery: Today by 5:00 PM</span>
-                    </div>
-                </div>
-
-                <!-- Recipient Info & Actions -->
-                <section class="info-section">
-                    <div class="section-title">
-                        <i class="fa-solid fa-user-check"></i>
-                        <h3>Recipient Information</h3>
-                    </div>
-                    <div class="recipient-grid">
-                        <div class="info-item">
-                            <span class="item-label"><i class="fa-solid fa-id-card"></i> Recipient Name</span>
-                            <span class="item-value highlight" id="recipientName">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="item-label"><i class="fa-solid fa-phone"></i> Phone Number</span>
-                            <div class="phone-action-group">
-                                <span class="item-value" id="recipientPhone">-</span>
-                                <a href="#" id="btnCall" class="action-pill call" target="_blank" title="Call Recipient">
-                                    <i class="fa-solid fa-phone"></i> Call
-                                </a>
-                                <a href="#" id="btnWhatsapp" class="action-pill whatsapp" target="_blank" title="WhatsApp Recipient">
-                                    <i class="fa-brands fa-whatsapp"></i> Chat
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Detailed Address Breakdown -->
-                <section class="info-section">
-                    <div class="section-title">
-                        <i class="fa-solid fa-map-location-dot"></i>
-                        <h3>Complete Address Details</h3>
+                <!-- Search Section -->
+                <section class="search-card">
+                    <div class="search-header">
+                        <h2><i class="fa-solid fa-magnifying-glass-location"></i> Track Parcel by ID Number</h2>
+                        <p>Enter No. Resi / Consignment Number or upload shipping label image/video</p>
                     </div>
                     
-                    <div class="address-breakdown-grid">
-                        <div class="address-chip">
-                            <span class="chip-label">Negeri (State)</span>
-                            <span class="chip-value" id="addrState">-</span>
-                        </div>
-                        <div class="address-chip">
-                            <span class="chip-label">Area / Taman</span>
-                            <span class="chip-value" id="addrArea">-</span>
-                        </div>
-                        <div class="address-chip">
-                            <span class="chip-label">Jalan (Street)</span>
-                            <span class="chip-value" id="addrStreet">-</span>
-                        </div>
-                        <div class="address-chip">
-                            <span class="chip-label">No. Rumah (House No.)</span>
-                            <span class="chip-value" id="addrHouse">-</span>
-                        </div>
-                    </div>
-
-                    <!-- Full Combined Address -->
-                    <div class="full-address-card">
-                        <div class="full-addr-header">
-                            <span class="chip-label"><i class="fa-solid fa-house-chimney"></i> Full Delivery Address</span>
-                            <button class="btn-copy" id="btnCopyAddress" onclick="copyFullAddress()" title="Copy Address to Clipboard">
-                                <i class="fa-regular fa-copy"></i> <span id="copyBtnText">Copy Address</span>
+                    <div class="search-box-wrapper">
+                        <div class="search-input-group">
+                            <i class="fa-solid fa-barcode search-icon"></i>
+                            <input type="text" id="trackingInput" placeholder="e.g. TRK123456, MY987654321..." autocomplete="off" spellcheck="false" />
+                            <button type="button" class="btn-clear" id="btnClearInput" title="Clear input" style="display: none;">
+                                <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
-                        <p class="full-address-text" id="addrFull">-</p>
+                        <button type="button" class="btn-track" id="btnTrack" onclick="trackDelivery()">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Track Parcel</span>
+                        </button>
+                    </div>
+
+                    <!-- Sample Quick IDs -->
+                    <div class="quick-samples">
+                        <span class="sample-label"><i class="fa-solid fa-lightbulb"></i> Try Sample IDs:</span>
+                        <button class="sample-chip" onclick="quickTrack('TRK123456')">TRK123456 (Selangor)</button>
+                        <button class="sample-chip" onclick="quickTrack('TRK789012')">TRK789012 (KL - Delivered)</button>
+                        <button class="sample-chip" onclick="quickTrack('TRK456789')">TRK456789 (Penang)</button>
+                        <button class="sample-chip" onclick="quickTrack('MY987654321')">MY987654321 (Johor - Out for Delivery)</button>
                     </div>
                 </section>
 
-                <!-- Live Map & Navigation Buttons -->
-                <section class="info-section map-wrapper">
-                    <div class="section-title">
-                        <i class="fa-solid fa-compass"></i>
-                        <h3>Live Location Map & GPS Navigation</h3>
+                <!-- Skeleton Loader -->
+                <div id="loadingState" class="loading-container" style="display: none;">
+                    <div class="skeleton-card">
+                        <div class="skeleton-line title"></div>
+                        <div class="skeleton-grid">
+                            <div class="skeleton-box"></div>
+                            <div class="skeleton-box"></div>
+                        </div>
+                        <div class="skeleton-line map"></div>
                     </div>
+                    <div class="loading-text">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> Fetching live shipment details...
+                    </div>
+                </div>
 
-                    <!-- Leaflet Live Map Container -->
-                    <div class="map-container-box">
-                        <div id="map" class="interactive-map"></div>
-                        <div class="map-overlay-info">
-                            <span><i class="fa-solid fa-location-dot color-red"></i> Target Destination</span>
-                            <span><i class="fa-solid fa-motorcycle color-blue"></i> Rider Position</span>
+                <!-- Error Message State -->
+                <div id="errorState" class="error-card" style="display: none;">
+                    <div class="error-icon">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="error-details">
+                        <h3>Tracking ID Not Found</h3>
+                        <p id="errorMessageText">The No. Resi number entered could not be found in our delivery database. Please verify the code and try again.</p>
+                        <div class="error-actions">
+                            <button class="btn-secondary" onclick="quickTrack('TRK123456')">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> Try Demo Sample ID
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single Delivery Result Card -->
+                <div id="deliveryCard" class="delivery-result-card" style="display: none;">
+                    
+                    <!-- Status Bar Header -->
+                    <div class="result-header">
+                        <div class="result-id-group">
+                            <span class="id-label">Tracking No. (Resi)</span>
+                            <h2 class="id-value" id="resTrackingId">TRK123456</h2>
+                        </div>
+                        <div class="status-badge-container">
+                            <span id="statusBadge" class="status-badge status-in-transit">
+                                <i class="fa-solid fa-truck-moving"></i> In Transit
+                            </span>
+                            <span class="est-delivery" id="estDelivery"><i class="fa-regular fa-clock"></i> Est. Delivery: Today by 5:00 PM</span>
                         </div>
                     </div>
 
-                    <!-- Navigation Action Buttons (Waze & Google Maps) -->
-                    <div class="navigation-buttons-grid">
-                        <button class="btn-nav waze" onclick="openInWaze()">
-                            <i class="fa-brands fa-waze"></i>
-                            <div class="btn-nav-text">
-                                <strong>Navigate with Waze</strong>
-                                <small>Open Waze App / GPS</small>
+                    <!-- Recipient Info & Actions -->
+                    <section class="info-section">
+                        <div class="section-title">
+                            <i class="fa-solid fa-user-check"></i>
+                            <h3>Recipient Information</h3>
+                        </div>
+                        <div class="recipient-grid">
+                            <div class="info-item">
+                                <span class="item-label"><i class="fa-solid fa-id-card"></i> Recipient Name</span>
+                                <span class="item-value highlight" id="recipientName">-</span>
                             </div>
-                        </button>
-
-                        <button class="btn-nav google" onclick="openInGoogleMaps()">
-                            <i class="fa-solid fa-map-pin"></i>
-                            <div class="btn-nav-text">
-                                <strong>Navigate with Google Maps</strong>
-                                <small>Open Google Maps Route</small>
+                            <div class="info-item">
+                                <span class="item-label"><i class="fa-solid fa-phone"></i> Phone Number</span>
+                                <div class="phone-action-group">
+                                    <span class="item-value" id="recipientPhone">-</span>
+                                    <a href="#" id="btnCall" class="action-pill call" target="_blank" title="Call Recipient">
+                                        <i class="fa-solid fa-phone"></i> Call
+                                    </a>
+                                    <a href="#" id="btnWhatsapp" class="action-pill whatsapp" target="_blank" title="WhatsApp Recipient">
+                                        <i class="fa-brands fa-whatsapp"></i> Chat
+                                    </a>
+                                </div>
                             </div>
-                        </button>
-                    </div>
-                </section>
+                        </div>
+                    </section>
 
-                <!-- Delivery Timeline -->
-                <section class="info-section">
-                    <div class="section-title">
-                        <i class="fa-solid fa-timeline"></i>
-                        <h3>Delivery Activity Timeline</h3>
-                    </div>
-                    <div class="timeline-container" id="timelineContainer">
-                        <!-- Items rendered dynamically in JS -->
-                    </div>
-                </section>
+                    <!-- Detailed Address Breakdown -->
+                    <section class="info-section">
+                        <div class="section-title">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <h3>Complete Address Details</h3>
+                        </div>
+                        
+                        <div class="address-breakdown-grid">
+                            <div class="address-chip">
+                                <span class="chip-label">Negeri (State)</span>
+                                <span class="chip-value" id="addrState">-</span>
+                            </div>
+                            <div class="address-chip">
+                                <span class="chip-label">Area / Taman</span>
+                                <span class="chip-value" id="addrArea">-</span>
+                            </div>
+                            <div class="address-chip">
+                                <span class="chip-label">Jalan (Street)</span>
+                                <span class="chip-value" id="addrStreet">-</span>
+                            </div>
+                            <div class="address-chip">
+                                <span class="chip-label">No. Rumah (House No.)</span>
+                                <span class="chip-value" id="addrHouse">-</span>
+                            </div>
+                        </div>
 
-                <!-- Proof of Delivery (POD) & Image/Video Upload Scanner Section -->
-                <section class="info-section pod-upload-section">
-                    <div class="section-title">
-                        <i class="fa-solid fa-camera"></i>
-                        <h3>Proof of Delivery (POD) & Shipping Label Scanner</h3>
+                        <!-- Full Combined Address -->
+                        <div class="full-address-card">
+                            <div class="full-addr-header">
+                                <span class="chip-label"><i class="fa-solid fa-house-chimney"></i> Full Delivery Address</span>
+                                <button class="btn-copy" id="btnCopyAddress" onclick="copyFullAddress()" title="Copy Address to Clipboard">
+                                    <i class="fa-regular fa-copy"></i> <span id="copyBtnText">Copy Address</span>
+                                </button>
+                            </div>
+                            <p class="full-address-text" id="addrFull">-</p>
+                        </div>
+                    </section>
+
+                    <!-- Live Map & Navigation Buttons -->
+                    <section class="info-section map-wrapper">
+                        <div class="section-title">
+                            <i class="fa-solid fa-compass"></i>
+                            <h3>Live Location Map & GPS Navigation</h3>
+                        </div>
+
+                        <div class="map-container-box">
+                            <div id="map" class="interactive-map"></div>
+                            <div class="map-overlay-info">
+                                <span><i class="fa-solid fa-location-dot color-red"></i> Target Destination</span>
+                                <span><i class="fa-solid fa-motorcycle color-blue"></i> Rider Position</span>
+                            </div>
+                        </div>
+
+                        <div class="navigation-buttons-grid">
+                            <button class="btn-nav waze" onclick="openInWaze()">
+                                <i class="fa-brands fa-waze"></i>
+                                <div class="btn-nav-text">
+                                    <strong>Navigate with Waze</strong>
+                                    <small>Open Waze App / GPS</small>
+                                </div>
+                            </button>
+
+                            <button class="btn-nav google" onclick="openInGoogleMaps()">
+                                <i class="fa-solid fa-map-pin"></i>
+                                <div class="btn-nav-text">
+                                    <strong>Navigate with Google Maps</strong>
+                                    <small>Open Google Maps Route</small>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Delivery Timeline -->
+                    <section class="info-section">
+                        <div class="section-title">
+                            <i class="fa-solid fa-timeline"></i>
+                            <h3>Delivery Activity Timeline</h3>
+                        </div>
+                        <div class="timeline-container" id="timelineContainer">
+                            <!-- Dynamically filled -->
+                        </div>
+                    </section>
+
+                    <!-- Media Upload Section -->
+                    <section class="info-section pod-upload-section">
+                        <div class="section-title">
+                            <i class="fa-solid fa-camera"></i>
+                            <h3>Proof of Delivery (POD) Photo & Video Upload</h3>
+                        </div>
+
+                        <div class="upload-area" id="dropZone">
+                            <input type="file" id="mediaFileInput" accept="image/*,video/*" multiple style="display: none;" onchange="handleMediaSelect(event)">
+                            <div class="upload-placeholder" onclick="document.getElementById('mediaFileInput').click()">
+                                <div class="upload-icon">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <div class="upload-text">
+                                    <strong>Upload Photo or Video Confirmation</strong>
+                                    <p>Drag & drop or click to upload proof photo/video</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="media-gallery-wrapper">
+                            <h4><i class="fa-solid fa-photo-film"></i> Attached Media (<span id="mediaCount">0</span>)</h4>
+                            <div class="media-grid" id="mediaGrid"></div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- ================= MODE 2: AI VIDEO/IMAGE ROUTE OPTIMIZER ================= -->
+            <div id="sectionAiRoute" class="tab-content" style="display: none;">
+                
+                <!-- AI Scanner & Video Upload Card -->
+                <section class="search-card ai-scanner-card">
+                    <div class="search-header">
+                        <h2><i class="fa-solid fa-brain"></i> Multimodal AI Video & Image Scanner</h2>
+                        <p>Upload shipping label videos, parcel photos, or waybill clips. The AI will extract all details and calculate <strong>Where Must Go First</strong>!</p>
                     </div>
 
-                    <div class="upload-area" id="dropZone">
-                        <input type="file" id="mediaFileInput" accept="image/*,video/*" multiple style="display: none;" onchange="handleMediaSelect(event)">
-                        <div class="upload-placeholder" onclick="document.getElementById('mediaFileInput').click()">
-                            <div class="upload-icon">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <div class="upload-area ai-dropzone" id="aiDropZone">
+                        <input type="file" id="aiFileInput" accept="image/*,video/*" multiple style="display: none;" onchange="processAiUpload(event)">
+                        <div class="upload-placeholder" onclick="document.getElementById('aiFileInput').click()">
+                            <div class="upload-icon ai-sparkle">
+                                <i class="fa-solid fa-file-video"></i>
                             </div>
                             <div class="upload-text">
-                                <strong>Upload Shipping Label or Proof Photo/Video</strong>
-                                <p>Drag & drop or click to upload photo/video of parcel label or recipient confirmation</p>
-                                <span class="upload-hint"><i class="fa-solid fa-wand-magic-sparkles"></i> Uploading shipping label image will auto-scan & extract No. Resi!</span>
+                                <strong>Upload Parcel Video or Shipping Label Photos</strong>
+                                <p>Click to browse or drop videos/images here for instant AI computer vision extraction</p>
+                                <span class="upload-hint"><i class="fa-solid fa-microchip"></i> Auto-detects Tracking ID, Name, Phone, Address & Priority Order!</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Gallery of uploaded images/videos -->
-                    <div class="media-gallery-wrapper">
-                        <h4><i class="fa-solid fa-photo-film"></i> Attached Delivery Media (<span id="mediaCount">0</span>)</h4>
-                        <div class="media-grid" id="mediaGrid">
-                            <!-- Dynamically populated -->
-                        </div>
+                    <!-- Demo Pre-Loaded Video / Photo AI Scan Action -->
+                    <div class="ai-demo-bar">
+                        <span><i class="fa-solid fa-bolt"></i> Quick AI Demo Samples:</span>
+                        <button class="btn-demo-ai" onclick="runAiDemoScan('sample1')">
+                            <i class="fa-solid fa-play"></i> Scan Video 1 (Subang Express)
+                        </button>
+                        <button class="btn-demo-ai" onclick="runAiDemoScan('sample2')">
+                            <i class="fa-solid fa-play"></i> Scan Video 2 (Kajang & Subang Run)
+                        </button>
                     </div>
                 </section>
+
+                <!-- AI Video Scanner Live HUD Inspector (Visible during scanning) -->
+                <div id="aiHudScanner" class="ai-hud-card" style="display: none;">
+                    <div class="hud-header">
+                        <span class="hud-status-pulse"><i class="fa-solid fa-spinner fa-spin"></i> AI Vision Processing Video Stream...</span>
+                        <span class="hud-badge">Frame 120 / OCR Active</span>
+                    </div>
+
+                    <div class="hud-viewport">
+                        <div class="hud-media-container" id="hudMediaContainer">
+                            <!-- Video / Canvas injected here -->
+                        </div>
+                        <div class="hud-scanner-line"></div>
+                        <div class="hud-bounding-box box-barcode">
+                            <span>[BARCODE DETECTED: TRK123456]</span>
+                        </div>
+                        <div class="hud-bounding-box box-address">
+                            <span>[ADDRESS DETECTED: Selangor, Kajang]</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-log" id="hudLog">
+                        <div>> Initializing AI Optical Neural Network...</div>
+                        <div>> Frame 45: Scanning barcodes & QR labels...</div>
+                        <div>> Frame 90: OCR text extraction successful! Extracting street address & phone number...</div>
+                    </div>
+                </div>
+
+                <!-- AI Extracted Parcels & Smart Priority Route ("Where Must Go First") -->
+                <div id="aiRouteResults" class="delivery-result-card" style="display: none;">
+                    
+                    <!-- AI Route Header & Summary Metrics -->
+                    <div class="ai-route-header-card">
+                        <div class="route-header-top">
+                            <div>
+                                <span class="badge-ai-lg"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Smart Priority Engine</span>
+                                <h2>Optimized Delivery Sequence ("Where Must Go First")</h2>
+                            </div>
+                            <button class="btn-primary-sm" onclick="recalculateAiRoute()">
+                                <i class="fa-solid fa-arrows-rotate"></i> Recalculate Route
+                            </button>
+                        </div>
+
+                        <!-- Route Metrics Bar -->
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <span class="metric-icon"><i class="fa-solid fa-boxes-packing"></i></span>
+                                <div>
+                                    <strong id="metricTotalParcels">0 Parcels</strong>
+                                    <small>In Delivery Queue</small>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-icon"><i class="fa-solid fa-route"></i></span>
+                                <div>
+                                    <strong id="metricTotalDistance">0.0 km</strong>
+                                    <small>Total Route Distance</small>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-icon"><i class="fa-solid fa-stopwatch"></i></span>
+                                <div>
+                                    <strong id="metricTotalTime">0 mins</strong>
+                                    <small>Est. Drive Time</small>
+                                </div>
+                            </div>
+                            <div class="metric-card highlight">
+                                <span class="metric-icon"><i class="fa-solid fa-flag-checkered"></i></span>
+                                <div>
+                                    <strong id="metricFirstStop">-</strong>
+                                    <small>Must Go FIRST</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Explanation Rationale Box -->
+                    <div class="ai-rationale-box">
+                        <div class="rationale-header">
+                            <i class="fa-solid fa-robot"></i>
+                            <h3>Why Stop #1 Was Chosen First (AI Rationale)</h3>
+                        </div>
+                        <p id="aiRationaleText">
+                            Analyzing distance vectors, priority time windows, and traffic efficiency...
+                        </p>
+                    </div>
+
+                    <!-- Multi-Stop Map Navigation -->
+                    <section class="info-section map-wrapper">
+                        <div class="section-title">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <h3>Multi-Stop Route Map (Numbered Stops #1, #2, #3...)</h3>
+                        </div>
+
+                        <div class="map-container-box">
+                            <div id="aiRouteMap" class="interactive-map"></div>
+                            <div class="map-overlay-info">
+                                <span><i class="fa-solid fa-motorcycle color-blue"></i> Start (Rider Hub)</span>
+                                <span><i class="fa-solid fa-location-dot color-red"></i> Sequence Stops (#1, #2, #3...)</span>
+                            </div>
+                        </div>
+
+                        <!-- Multi-Stop GPS Launchers -->
+                        <div class="navigation-buttons-grid">
+                            <button class="btn-nav waze" onclick="openMultiStopWaze()">
+                                <i class="fa-brands fa-waze"></i>
+                                <div class="btn-nav-text">
+                                    <strong>Start Multi-Stop Waze Route</strong>
+                                    <small>Navigates Stop #1 ➔ Stop #2 ➔ Stop #3</small>
+                                </div>
+                            </button>
+
+                            <button class="btn-nav google" onclick="openMultiStopGoogle()">
+                                <i class="fa-solid fa-map-pin"></i>
+                                <div class="btn-nav-text">
+                                    <strong>Start Multi-Stop Google Route</strong>
+                                    <small>Navigates Stop #1 ➔ Stop #2 ➔ Stop #3</small>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Sequence List ("Where Go First" Order) -->
+                    <section class="info-section">
+                        <div class="section-title">
+                            <i class="fa-solid fa-list-ol"></i>
+                            <h3>Delivery Priority Order (Stop-by-Stop Breakdown)</h3>
+                        </div>
+
+                        <div class="sequence-list-container" id="sequenceListContainer">
+                            <!-- Priority cards populated dynamically by JS -->
+                        </div>
+                    </section>
+
+                </div>
 
             </div>
 
@@ -276,13 +457,11 @@
         </footer>
     </div>
 
-    <!-- Image / Video Preview Lightbox Modal -->
+    <!-- Image / Video Lightbox Modal -->
     <div id="mediaModal" class="modal-backdrop" onclick="closeMediaModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <button class="modal-close" onclick="closeMediaModal()"><i class="fa-solid fa-xmark"></i></button>
-            <div id="modalBody" class="modal-body">
-                <!-- Image or Video injected here -->
-            </div>
+            <div id="modalBody" class="modal-body"></div>
             <div id="modalCaption" class="modal-caption"></div>
         </div>
     </div>
