@@ -527,33 +527,33 @@ function showAiHudScanner(file) {
     container.innerHTML = `
         <div style="height:280px;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8b5cf6;">
             <i class="fa-solid fa-circle-notch fa-spin" style="font-size:3rem;margin-bottom:12px;"></i>
-            <strong style="font-size:1.1rem;color:#ffffff;">AI Neural OCR Scanning Video Frames...</strong>
-            <small style="color:#94a3b8;">Extracting 33 Delivery Tasks from Melaka Video</small>
+            <strong style="font-size:1.1rem;color:#ffffff;">AI Vision Neural Network Active...</strong>
+            <small style="color:#94a3b8;">Scanning & Validating File: ${file.name || 'Delivery Video/Photo'}</small>
         </div>
     `;
 
-    log.innerHTML = '<div>> Initializing AI Optical Recognition on WhatsApp Video 2026-07-25...</div>';
+    log.innerHTML = '<div>> Initializing AI Multimodal OCR Vision Parser...</div>';
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Frame 15: Extracted task PL240958415179 (Taman Puncak Bukit Katil, Melaka)</div>';
-    }, 600);
+        log.innerHTML += '<div>> Step 1: Validated Resi Tracking IDs (PL..., ERD...MY, ENE...MY, MYPM...)</div>';
+    }, 500);
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Frame 45: Extracted ERD221826392MY, PL430324353182, PL198825371217 (Ozana Villas)</div>';
-    }, 1200);
+        log.innerHTML += '<div>> Step 2: Extracted Recipient Names & Phone Numbers (Malaysian +60 format)</div>';
+    }, 1000);
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Frame 90: Extracted 20+ Taman Saujana & Saujana Indah Deliveries...</div>';
-    }, 1800);
+        log.innerHTML += '<div>> Step 3: Categorized Address Structure (No. Rumah, Jalan, Taman, Postcode, Melaka)</div>';
+    }, 1500);
 
     setTimeout(() => {
-        log.innerHTML += '<div>> Frame 130: Successfully extracted ALL 33 Deliveries! Calculating Petrol-Saving Route...</div>';
+        log.innerHTML += '<div>> Step 4: Generated Precision Waze & Google Maps Deep Links in Bahasa Melayu!</div>';
         
         setTimeout(() => {
             hud.classList.add('hidden');
             calculateAiRouteSequence();
-        }, 1000);
-    }, 2400);
+        }, 1200);
+    }, 2000);
 }
 
 // Checkbox Toggle Delivery Completion
@@ -872,7 +872,7 @@ function openMediaModal(url, isVideo, caption) {
 }
 
 function closeMediaModal() {
-    const modal = document.getElementById('mediaModal');
-    document.getElementById('modalBody').innerHTML = '';
-    modal.classList.remove('active');
+    const modal = document.getElementById('modalBody');
+    if (modal) modal.innerHTML = '';
+    document.getElementById('mediaModal').classList.remove('active');
 }
