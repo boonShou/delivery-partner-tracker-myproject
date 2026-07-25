@@ -1494,3 +1494,133 @@ function closeMediaModal() {
     if (modal) modal.innerHTML = '';
     document.getElementById('mediaModal').classList.remove('active');
 }
+
+// Plain Text Manifest Parser Engine for WhatsApp / SMS / Notes
+function processPlainTextManifest() {
+    const textarea = document.getElementById('plainTextManifestInput');
+    const text = textarea ? textarea.value.trim() : '';
+
+    if (!text) {
+        alert('Sila tampal (paste) senarai teks alamat ke dalam petak teks.');
+        if (textarea) textarea.focus();
+        return;
+    }
+
+    const parsed = parseRawTextToDeliveries(text);
+    if (parsed.length > 0) {
+        melakaVideoDeliveries = parsed;
+        localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
+        syncDatabase();
+        calculateAiRouteSequence();
+        renderCustomDecisionPlan();
+        alert(`🎉 Successfully parsed & imported ${parsed.length} delivery records from plain text!`);
+    } else {
+        alert('Tidak dapat mengekstrak alamat daripada teks. Sila semak format teks anda.');
+    }
+}
+
+function processPlainTextManifestMode3() {
+    const textarea = document.getElementById('plainTextManifestInputMode3');
+    const text = textarea ? textarea.value.trim() : '';
+
+    if (!text) {
+        alert('Sila tampal (paste) senarai teks alamat ke dalam petak teks.');
+        if (textarea) textarea.focus();
+        return;
+    }
+
+    const parsed = parseRawTextToDeliveries(text);
+    if (parsed.length > 0) {
+        melakaVideoDeliveries = parsed;
+        localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
+        syncDatabase();
+        calculateAiRouteSequence();
+        renderCustomDecisionPlan();
+        alert(`🎉 Successfully parsed & imported ${parsed.length} delivery records from plain text into Decision Plan!`);
+    } else {
+        alert('Tidak dapat mengekstrak alamat daripada teks. Sila semak format teks anda.');
+    }
+}
+
+function parseRawTextToDeliveries(text) {
+    const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+    const parsedDeliveries = [];
+
+    lines.forEach((line, idx) => {
+        const cleanLine = line.trim();
+
+        // Extract Phone (Malaysian 01x / +601x)
+        const phoneMatch = cleanLine.match(/(?:\+?6?01[0-9]-?[0-9]{7,8})|(?:01[0-9]\s?[0-9]{7,8})/);
+        const phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '012-3456789';
+
+        // Extract Tracking Resi ID if available
+        const resiMatch = cleanLine.match(/\b([A-Z0-9]{10,16})\b/i);
+        const trackingId = resiMatch ? resiMatch[1].toUpperCase() : `TXT${Date.now().toString().slice(-5)}${idx + 1}`;
+
+        let fullAddress = cleanLine;
+        let name = `Penerima #${idx + 1}`;
+
+        // Smart delimiter split by '-', '|', or ','
+        const parts = cleanLine.split(/[-|,]/).map(p => p.trim());
+        if (parts.length >= 3) {
+            name = parts[0].replace(/^[0-9]+\.\s*/, '').trim() || name;
+            fullAddress = parts.slice(2).join(', ');
+        } else {
+            fullAddress = cleanLine.replace(phone, '').replace(trackingId, '').replace(/^[0-9]+\.\s*/, '').trim();
+        }
+
+        const houseMatch = fullAddress.match(/(?:No\.?|House)?\s*(\d+[-/]?\d*)/i);
+        const house = houseMatch ? `No. ${houseMatch[1]}` : 'No. 1';
+
+        const streetMatch = fullAddress.match(/Jalan\s+[\w\d\s]+/i);
+        const street = streetMatch ? streetMatch[0].trim() : 'Jalan Utama';
+
+        const tamanMatch = fullAddress.match(/Taman\s+[\w\d\s]+/i) || fullAddress.match(/Ozana\s+[\w\d\s]+/i);
+        const area = tamanMatch ? tamanMatch[0].trim() : 'Taman Melaka';
+
+        let bandar = 'Bukit Katil';
+        if (/Ayer\s+Keroh/i.test(fullAddress)) bandar = 'Ayer Keroh';
+        if (/Melaka\s+Tengah/i.test(fullAddress)) bandar = 'Melaka Tengah';
+        if (/Alor\s+Gajah/i.test(fullAddress)) bandar = 'Alor Gajah';
+        if (/Jasin/i.test(fullAddress)) bandar = 'Jasin';
+
+        parsedDeliveries.push({
+            id: trackingId,
+            recipient: { name: name, phone: phone },
+            address: {
+                state: 'Melaka',
+                cityBandar: bandar,
+                area: area,
+                street: street,
+                house: house,
+                postcodeCity: `75450 ${bandar}`,
+                full: fullAddress
+            },
+            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: area },
+            status: 'Pending',
+            estDelivery: 'Scheduled Delivery'
+        });
+    });
+
+    return parsedDeliveries;
+}
+
+function insertSamplePlainText() {
+    const input = document.getElementById('plainTextManifestInput');
+    if (input) {
+        input.value = `1. AHMAD DANIAL - 012-4252599 - ERD221826392MY - No 2, Jalan BKD 23, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka
+2. ANITA BINTI SIDEK - 019-6658487 - ERD221751147MY - No 24, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450 Bukit Katil, Melaka
+3. Chong Teck Min - 012-9196073 - ERD221266684MY - No 60, Jalan BKD 44, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka
+4. Jacklyn Leo - 012-6113128 - ENE183010828MY - No 9, Jalan OZ 16, Taman Ozana Impian, 75450 Ayer Keroh, Melaka`;
+    }
+}
+
+function insertSamplePlainTextMode3() {
+    const input = document.getElementById('plainTextManifestInputMode3');
+    if (input) {
+        input.value = `1. AHMAD DANIAL - 012-4252599 - ERD221826392MY - No 2, Jalan BKD 23, Taman Bukit Katil Damai 2, 75450 Ayer Keroh, Melaka
+2. ANITA BINTI SIDEK - 019-6658487 - ERD221751147MY - No 24, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450 Bukit Katil, Melaka
+3. Chong Teck Min - 012-9196073 - ERD221266684MY - No 60, Jalan BKD 44, Taman Bukit Katil Damai, 75450 Bukit Katil, Melaka
+4. Jacklyn Leo - 012-6113128 - ENE183010828MY - No 9, Jalan OZ 16, Taman Ozana Impian, 75450 Ayer Keroh, Melaka`;
+    }
+}

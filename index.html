@@ -323,12 +323,22 @@
                         </div>
                     </div>
 
-                    <!-- Demo Pre-Loaded Video / Photo AI Scan Action -->
-                    <div class="ai-demo-bar">
-                        <span><i class="fa-solid fa-bolt"></i> Quick AI Scan Action:</span>
-                        <button class="btn-demo-ai" onclick="runAiDemoScan('sample1')">
-                            <i class="fa-solid fa-play"></i> Scan WhatsApp Video (33 Melaka Deliveries)
-                        </button>
+                    <!-- Plain Text Delivery List Parser Component -->
+                    <div class="plain-text-parser-box" style="margin-top:18px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                            <label for="plainTextManifestInput" style="font-weight:700;font-size:0.95rem;color:var(--text-main);display:flex;align-items:center;gap:8px;">
+                                <i class="fa-solid fa-paste" style="color:var(--primary);"></i> <span>Paste Plain Text Delivery List (WhatsApp / SMS / Notes)</span>
+                            </label>
+                            <button type="button" class="btn-primary-sm" style="padding:4px 10px;font-size:0.78rem;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary);" onclick="insertSamplePlainText()">
+                                <i class="fa-solid fa-lightbulb"></i> Load Sample Text
+                            </button>
+                        </div>
+                        <textarea id="plainTextManifestInput" rows="3" style="width:100%;padding:12px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-main);font-family:inherit;font-size:0.9rem;resize:vertical;" placeholder="Paste WhatsApp address text here, e.g.&#10;1. AHMAD DANIAL - 0124252599 - ERD221826392MY - No 2 Jalan BKD 23 Taman Bukit Katil Damai 2 Ayer Keroh Melaka&#10;2. ANITA BINTI SIDEK - 0196658487 - ERD221751147MY - No 24 Jalan Puncak 1 Taman Puncak Bukit Katil Melaka"></textarea>
+                        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                            <button type="button" class="btn-track" style="min-height:44px;padding:10px 24px;font-size:0.92rem;" onclick="processPlainTextManifest()">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Parse & Import Plain Text List</span>
+                            </button>
+                        </div>
                     </div>
                 </section>
 
@@ -509,12 +519,22 @@
                         </div>
                     </div>
 
-                    <!-- Sample Download Action -->
-                    <div class="excel-sample-bar">
-                        <span><i class="fa-solid fa-file-csv"></i> Need a manifest template?</span>
-                        <button type="button" class="btn-demo-ai" onclick="downloadSampleCsv()">
-                            <i class="fa-solid fa-download"></i> Download Sample Excel / CSV Template
-                        </button>
+                    <!-- Mode 3 Plain Text Delivery List Parser -->
+                    <div class="plain-text-parser-box" style="margin-top:18px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                            <label for="plainTextManifestInputMode3" style="font-weight:700;font-size:0.95rem;color:var(--text-main);display:flex;align-items:center;gap:8px;">
+                                <i class="fa-solid fa-paste" style="color:var(--excel-green);"></i> <span>Paste Plain Text Delivery Addresses (WhatsApp / Notes)</span>
+                            </label>
+                            <button type="button" class="btn-primary-sm" style="padding:4px 10px;font-size:0.78rem;background:var(--excel-light);color:var(--excel-green);border:1px solid var(--excel-border);" onclick="insertSamplePlainTextMode3()">
+                                <i class="fa-solid fa-lightbulb"></i> Load Sample Text
+                            </button>
+                        </div>
+                        <textarea id="plainTextManifestInputMode3" rows="3" style="width:100%;padding:12px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-main);font-family:inherit;font-size:0.9rem;resize:vertical;" placeholder="Paste WhatsApp address text here, e.g.&#10;1. AHMAD DANIAL - 0124252599 - ERD221826392MY - No 2 Jalan BKD 23 Taman Bukit Katil Damai 2 Ayer Keroh Melaka&#10;2. ANITA BINTI SIDEK - 0196658487 - ERD221751147MY - No 24 Jalan Puncak 1 Taman Puncak Bukit Katil Melaka"></textarea>
+                        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                            <button type="button" class="btn-track" style="min-height:44px;padding:10px 24px;font-size:0.92rem;background:linear-gradient(135deg, #166534, #15803d);" onclick="processPlainTextManifestMode3()">
+                                <i class="fa-solid fa-sliders"></i> <span>Parse & Build Decision Plan</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- State, Area & Multi-Bandar Overview Metrics -->
@@ -588,7 +608,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Leaflet JS for Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- App Script (v13 Cache-Buster) -->
-    <script src="script.js?v=13"></script>
+    <!-- App Script (v14 Cache-Buster) -->
+    <script src="script.js?v=14"></script>
 </body>
 </html>
