@@ -1,8 +1,8 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
+// Mode 3: Rider Own Decision Plan (State, Area, Taman & Jalan Parcel Breakdown)
 // Optimized for Mobile Smartphones & Android Tablets
-// Bahasa Melayu Malaysia Precise Address & GPS Navigation System
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
@@ -15,7 +15,6 @@ if ('serviceWorker' in navigator) {
 }
 
 // Full 33 Real Melaka Deliveries Database extracted directly from uploaded video
-// Formatted in clean Malaysian Bahasa Melayu (House No, Jalan, Taman/Area, Postcode, City, Melaka)
 const melakaVideoDeliveries = [
     {
         id: 'PL240958415179',
@@ -280,30 +279,35 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiveClock();
     initTheme();
     setupInputListeners();
-    // Pre-calculate and render all 33 checklist items immediately
+    // Pre-calculate AI route & custom decision breakdown immediately
     calculateAiRouteSequence();
+    renderCustomDecisionPlan();
 });
 
 function switchTab(tabName) {
     const tabSingle = document.getElementById('tabSingleTrack');
     const tabAi = document.getElementById('tabAiRoute');
+    const tabCustom = document.getElementById('tabCustomDecision');
+    
     const secSingle = document.getElementById('sectionSingleTracking');
     const secAi = document.getElementById('sectionAiRoute');
+    const secCustom = document.getElementById('sectionCustomDecision');
+
+    // Reset all tabs
+    [tabSingle, tabAi, tabCustom].forEach(tab => tab?.classList.remove('active'));
+    [secSingle, secAi, secCustom].forEach(sec => sec?.classList.add('hidden'));
 
     if (tabName === 'single') {
         tabSingle.classList.add('active');
-        tabAi.classList.remove('active');
         secSingle.classList.remove('hidden');
-        secAi.classList.add('hidden');
-    } else {
+    } else if (tabName === 'ai-route') {
         tabAi.classList.add('active');
-        tabSingle.classList.remove('active');
         secAi.classList.remove('hidden');
-        secSingle.classList.add('hidden');
-        
-        setTimeout(() => {
-            calculateAiRouteSequence();
-        }, 100);
+        setTimeout(() => { calculateAiRouteSequence(); }, 100);
+    } else if (tabName === 'custom-decision') {
+        tabCustom.classList.add('active');
+        secCustom.classList.remove('hidden');
+        renderCustomDecisionPlan();
     }
 }
 
@@ -552,6 +556,7 @@ function showAiHudScanner(file) {
         setTimeout(() => {
             hud.classList.add('hidden');
             calculateAiRouteSequence();
+            renderCustomDecisionPlan();
         }, 1200);
     }, 2000);
 }
@@ -566,6 +571,7 @@ function toggleDeliveryComplete(id) {
 
     localStorage.setItem('melakaCompletedIds', JSON.stringify(Array.from(completedDeliveryIds)));
     calculateAiRouteSequence();
+    renderCustomDecisionPlan();
 }
 
 function filterSequenceList(filterType) {
@@ -703,6 +709,121 @@ function renderAiRouteResults(sequenceList) {
     initAiRouteMap(sequenceList);
 }
 
+// ==========================================================================
+// MODE 3: RIDER OWN DECISION PLAN (STATE -> TAMAN -> JALAN HIERARCHICAL BREAKDOWN)
+// ==========================================================================
+function renderCustomDecisionPlan() {
+    const container = document.getElementById('tamanBreakdownContainer');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    // Group deliveries by Taman (address.area)
+    const tamanGroups = {};
+    melakaVideoDeliveries.forEach(item => {
+        const taman = item.address.area;
+        if (!tamanGroups[taman]) {
+            tamanGroups[taman] = [];
+        }
+        tamanGroups[taman].push(item);
+    });
+
+    const tamanNames = Object.keys(tamanGroups);
+    document.getElementById('decStateName').textContent = 'Melaka';
+    document.getElementById('decAreaName').textContent = 'Bukit Katil / Ayer Keroh';
+    document.getElementById('decTotalTamans').textContent = `${tamanNames.length} Tamans`;
+    document.getElementById('decTotalParcels').textContent = `${melakaVideoDeliveries.length} Parcels`;
+
+    tamanNames.forEach((tamanName, idx) => {
+        const parcelsInTaman = tamanGroups[tamanName];
+        const doneInTaman = parcelsInTaman.filter(p => completedDeliveryIds.has(p.id)).length;
+        const totalInTaman = parcelsInTaman.length;
+
+        // Group parcels inside Taman by Street (Jalan)
+        const streetGroups = {};
+        parcelsInTaman.forEach(p => {
+            const street = p.address.street;
+            if (!streetGroups[street]) streetGroups[street] = [];
+            streetGroups[street].push(p);
+        });
+
+        const card = document.createElement('div');
+        card.className = `taman-card ${doneInTaman === totalInTaman ? 'all-done' : ''}`;
+
+        let streetsHtml = '';
+        Object.keys(streetGroups).forEach(streetName => {
+            const parcelsOnStreet = streetGroups[streetName];
+            
+            let parcelItemsHtml = '';
+            parcelsOnStreet.forEach(p => {
+                const isDone = completedDeliveryIds.has(p.id);
+                const encodedAddr = encodeURIComponent(p.address.full);
+                parcelItemsHtml += `
+                    <div class="street-parcel-item ${isDone ? 'done' : ''}">
+                        <div class="spi-left">
+                            <input type="checkbox" class="seq-checkbox" ${isDone ? 'checked' : ''} onchange="toggleDeliveryComplete('${p.id}')">
+                            <div>
+                                <strong>${p.address.house}</strong> - ${p.recipient.name} 
+                                ${isDone ? '<span class="seq-done-tag">DONE</span>' : ''}
+                                <br><small><i class="fa-solid fa-phone"></i> ${p.recipient.phone} | Resi: ${p.id}</small>
+                            </div>
+                        </div>
+                        <div class="spi-actions">
+                            <a href="tel:${p.recipient.phone}" class="btn-primary-sm btn-call-sm" title="Call"><i class="fa-solid fa-phone"></i></a>
+                            <button type="button" class="btn-primary-sm btn-waze-sm" title="Waze" onclick="openSingleWaze(${p.location.lat}, ${p.location.lng}, '${encodedAddr}')"><i class="fa-brands fa-waze"></i></button>
+                            <button type="button" class="btn-primary-sm btn-google-sm" title="Google Maps" onclick="openSingleGoogle(${p.location.lat}, ${p.location.lng}, '${encodedAddr}')"><i class="fa-solid fa-map-pin"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            streetsHtml += `
+                <div class="street-group-box">
+                    <div class="street-header">
+                        <span class="street-title"><i class="fa-solid fa-road"></i> ${streetName}</span>
+                        <span class="street-count-badge">${parcelsOnStreet.length} Parcels</span>
+                    </div>
+                    <div class="street-parcels-list">
+                        ${parcelItemsHtml}
+                    </div>
+                </div>
+            `;
+        });
+
+        const firstParcel = parcelsInTaman[0];
+        const encodedTamanAddr = encodeURIComponent(`${tamanName}, Melaka`);
+
+        card.innerHTML = `
+            <div class="taman-card-header">
+                <div class="taman-title-group">
+                    <span class="taman-num-badge">#${idx + 1}</span>
+                    <div>
+                        <h3><i class="fa-solid fa-building-user"></i> ${tamanName}</h3>
+                        <p class="taman-subtext"><i class="fa-solid fa-location-dot"></i> State: Melaka | Postcode: ${firstParcel.address.postcodeCity}</p>
+                    </div>
+                </div>
+                <div class="taman-status-group">
+                    <span class="taman-count-pill">${doneInTaman} / ${totalInTaman} Done</span>
+                    <div class="taman-nav-btns">
+                        <button type="button" class="btn-primary-sm btn-waze-sm" onclick="openSingleWaze(${firstParcel.location.lat}, ${firstParcel.location.lng}, '${encodedTamanAddr}')">
+                            <i class="fa-brands fa-waze"></i> Taman Waze
+                        </button>
+                        <button type="button" class="btn-primary-sm btn-google-sm" onclick="openSingleGoogle(${firstParcel.location.lat}, ${firstParcel.location.lng}, '${encodedTamanAddr}')">
+                            <i class="fa-solid fa-map-pin"></i> Taman Google
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="taman-card-body">
+                ${streetsHtml}
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
 function initAiRouteMap(sequenceList) {
     const mapBox = document.getElementById('aiRouteMap');
     if (!mapBox) return;
@@ -762,14 +883,12 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 // Bahasa Melayu Malaysia Precise Navigation Deep Links
 function openSingleWaze(lat, lng, encodedAddress) {
     const addressStr = encodedAddress ? decodeURIComponent(encodedAddress) : '';
-    // Waze deep link passing Malaysian address query (Jalan, Taman, Postcode, Negeri) + ll coordinates
     const wazeUrl = `https://waze.com/ul?q=${encodeURIComponent(addressStr)}&ll=${lat},${lng}&navigate=yes`;
     window.open(wazeUrl, '_blank');
 }
 
 function openSingleGoogle(lat, lng, encodedAddress) {
     const addressStr = encodedAddress ? decodeURIComponent(encodedAddress) : '';
-    // Google Maps deep link passing full Malaysian Bahasa Melayu address + coordinates query
     const googleUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressStr + ' ' + lat + ',' + lng)}`;
     window.open(googleUrl, '_blank');
 }

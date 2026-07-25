@@ -1,6 +1,7 @@
 /* ==========================================================================
    ParcelExpress Rider Tracker & AI Route Optimizer - CSS Stylesheet
    Optimized for Mobile Smartphones, Android Tablets & Desktop
+   Mode 3: Rider Own Decision Plan Styles
    ========================================================================== */
 
 /* 1. CSS Custom Properties & Color Palette */
@@ -244,7 +245,7 @@ h1, h2, h3, h4, h5, h6 {
     background: transparent;
     color: var(--text-muted);
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-family: inherit;
     cursor: pointer;
     display: flex;
@@ -369,6 +370,229 @@ h1, h2, h3, h4, h5, h6 {
 .btn-track:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+}
+
+/* MODE 3: DECISION PLAN STYLES */
+.decision-header-card {
+    background: var(--bg-card);
+    border-left: 5px solid var(--primary);
+}
+
+.decision-metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.d-metric-item {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.d-metric-item.highlight {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.d-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.d-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.d-metric-item.highlight .d-value {
+    color: var(--primary);
+}
+
+/* Taman Breakdown Container */
+.taman-breakdown-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.taman-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+}
+
+.taman-card.all-done {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    opacity: 0.85;
+}
+
+body.dark-theme .taman-card.all-done {
+    background: #062c19;
+    border-color: #166534;
+}
+
+.taman-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.taman-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.taman-num-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.taman-title-group h3 {
+    font-size: 1.2rem;
+    color: var(--text-main);
+}
+
+.taman-subtext {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.taman-status-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.taman-count-pill {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+}
+
+.taman-nav-btns {
+    display: flex;
+    gap: 6px;
+}
+
+/* Street (Jalan) Grouping */
+.taman-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.street-group-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+}
+
+.street-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.street-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.street-count-badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+}
+
+.street-parcels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.street-parcel-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.street-parcel-item.done {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+body.dark-theme .street-parcel-item.done {
+    background: #062c19;
+}
+
+.spi-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.spi-left strong {
+    color: var(--text-main);
+}
+
+.spi-left small {
+    color: var(--text-muted);
+}
+
+.spi-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.spi-actions .btn-primary-sm {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    min-height: 34px;
 }
 
 /* Quick Sample Chips */
@@ -1038,7 +1262,7 @@ body.dark-theme .sequence-item-card.is-completed {
     .header-content { flex-direction: column; align-items: flex-start; gap: 10px; }
     .header-actions { width: 100%; justify-content: space-between; }
     .app-nav-tabs { padding-top: 8px; }
-    .nav-tab { padding: 10px 8px; font-size: 0.85rem; }
+    .nav-tab { padding: 10px 6px; font-size: 0.78rem; }
     .search-card { padding: 16px; }
     .search-box-wrapper { flex-direction: column; gap: 10px; }
     .btn-track { width: 100%; justify-content: center; }
@@ -1055,6 +1279,11 @@ body.dark-theme .sequence-item-card.is-completed {
     .sequence-item-card { flex-direction: column; align-items: flex-start; padding: 14px; }
     .seq-actions { width: 100%; margin-top: 8px; justify-content: space-between; }
     .seq-actions .btn-primary-sm { flex: 1; justify-content: center; font-size: 0.8rem; padding: 8px 10px; }
+    
+    .taman-card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .taman-status-group { width: 100%; justify-content: space-between; }
+    .street-parcel-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .spi-actions { width: 100%; justify-content: flex-end; }
 }
 
 /* TABLET OPTIMIZATIONS (768px - 1280px) */

@@ -25,8 +25,8 @@
     <!-- Leaflet CSS for Live Interactive Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-    <!-- Custom CSS (v3 Cache-Buster) -->
-    <link rel="stylesheet" href="style.css?v=3">
+    <!-- Custom CSS (v4 Cache-Buster) -->
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="light-theme">
 
@@ -51,13 +51,16 @@
                 </div>
             </div>
 
-            <!-- Mode Selector Navigation Bar -->
+            <!-- Mode Selector Navigation Bar (3 Modes) -->
             <nav class="app-nav-tabs">
                 <button class="nav-tab active" id="tabSingleTrack" onclick="switchTab('single')">
                     <i class="fa-solid fa-barcode"></i> Track Single Resi
                 </button>
                 <button class="nav-tab" id="tabAiRoute" onclick="switchTab('ai-route')">
                     <i class="fa-solid fa-route"></i> AI Route ("Where Go First")
+                </button>
+                <button class="nav-tab" id="tabCustomDecision" onclick="switchTab('custom-decision')">
+                    <i class="fa-solid fa-sliders"></i> Own Decision Plan
                 </button>
             </nav>
         </header>
@@ -466,6 +469,44 @@
 
             </div>
 
+            <!-- ================= MODE 3: RIDER OWN DECISION PLAN ================= -->
+            <div id="sectionCustomDecision" class="tab-content hidden">
+                
+                <!-- Decision Plan Header Card -->
+                <section class="search-card decision-header-card">
+                    <div class="search-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Rider Own Decision Plan (State, Area & Taman Parcel Breakdown)</h2>
+                        <p>Declare your custom delivery sequence! View parcel counts grouped by <strong>State</strong>, <strong>Area / Taman</strong>, and <strong>Street (Jalan)</strong> to customize your run.</p>
+                    </div>
+
+                    <!-- State & Area Overview Metrics -->
+                    <div class="decision-metrics-bar">
+                        <div class="d-metric-item">
+                            <span class="d-label"><i class="fa-solid fa-map"></i> State</span>
+                            <strong class="d-value" id="decStateName">Melaka</strong>
+                        </div>
+                        <div class="d-metric-item">
+                            <span class="d-label"><i class="fa-solid fa-city"></i> Target Area</span>
+                            <strong class="d-value" id="decAreaName">Bukit Katil / Ayer Keroh</strong>
+                        </div>
+                        <div class="d-metric-item">
+                            <span class="d-label"><i class="fa-solid fa-house-user"></i> Total Tamans</span>
+                            <strong class="d-value" id="decTotalTamans">9 Tamans</strong>
+                        </div>
+                        <div class="d-metric-item highlight">
+                            <span class="d-label"><i class="fa-solid fa-boxes-packing"></i> Total Run Parcels</span>
+                            <strong class="d-value" id="decTotalParcels">33 Parcels</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Hierarchical Breakdown Container (Taman -> Jalan -> Parcel Cards) -->
+                <div id="tamanBreakdownContainer" class="taman-breakdown-container">
+                    <!-- Injected dynamically by JS -->
+                </div>
+
+            </div>
+
         </main>
 
         <!-- Footer -->
@@ -487,7 +528,7 @@
 
     <!-- Leaflet JS for Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- App Script (v3 Cache-Buster) -->
-    <script src="script.js?v=3"></script>
+    <!-- App Script (v4 Cache-Buster) -->
+    <script src="script.js?v=4"></script>
 </body>
 </html>
