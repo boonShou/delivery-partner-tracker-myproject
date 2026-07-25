@@ -699,7 +699,9 @@ function showAiHudScanner(file) {
     }, 2000);
 }
 
-// Excel (.xlsx, .csv) File Upload with Smart Address Component Extraction
+// Excel (.xlsx, .csv) File Upload with Smart Malaysian Address Component Extraction
+// Handles real format: "2, Jalan Puncak 1, Taman Puncak Bukit Katil, 75450, Bukit Katil, Melaka Tengah, Bukit Katil, MY"
+// Also handles abbreviations: JLN=Jalan, TMN=Taman, BKT=Bukit, BKD=street prefix
 function handleExcelUpload(event) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -720,74 +722,58 @@ function handleExcelUpload(event) {
                 if (jsonRows.length > 0) {
                     const parsedDeliveries = [];
                     jsonRows.forEach((row, idx) => {
-                        const trackingId = row['Tracking ID'] || row['No. Resi'] || row['Resi'] || row['ID'] || row['TrackingNo'] || `EXP${100000 + idx}`;
-                        const recipientName = row['Recipient Name'] || row['Nama'] || row['Name'] || row['Customer'] || 'Penerima Melaka';
-                        const phone = row['Phone'] || row['No Telefon'] || row['Mobile'] || '012-3456789';
+                        // Flexible column name matching for Tracking ID
+                        const trackingId = String(
+                            row['Tracking ID'] || row['No. Resi'] || row['Resi'] || row['ID'] || row['TrackingNo'] || `EXP${100000 + idx}`
+                        );
+
+                        // Flexible column name matching for Recipient Name
+                        const recipientName = String(
+                            row['Receiver Name'] || row['Recipient Name'] || row['Nama'] || row['Name'] || row['Customer'] || 'Penerima'
+                        );
+
+                        // Flexible column name matching for Phone (+60 or 01x format)
+                        let rawPhone = String(row['Phone Number'] || row['Phone'] || row['No Telefon'] || row['Mobile'] || row['HP'] || '');
+                        // Convert +60xxxxxxxxx to 01x-xxxxxxx format
+                        if (rawPhone.startsWith('+60')) {
+                            rawPhone = '0' + rawPhone.substring(3);
+                        } else if (rawPhone.startsWith('60') && rawPhone.length > 10) {
+                            rawPhone = '0' + rawPhone.substring(2);
+                        }
+                        // Insert dash for readability: 01x-xxxxxxxx
+                        if (/^01\d{8,9}$/.test(rawPhone)) {
+                            rawPhone = rawPhone.substring(0, 3) + '-' + rawPhone.substring(3);
+                        } else if (/^01\d-?\d{7,8}$/.test(rawPhone.replace(/-/g, ''))) {
+                            // Already has dash, leave it
+                        }
+                        const phone = rawPhone || '012-3456789';
+
+                        // Read the combined Address column
+                        let rawAddr = String(row['Address'] || row['Alamat'] || row['Full Address'] || '');
                         
-                        // Read explicit columns first
-                        let rawFullAddr = String(row['Address'] || row['Alamat'] || row['Full Address'] || '');
-                        let house = String(row['House No'] || row['No Rumah'] || row['No. Rumah'] || '');
-                        let street = String(row['Jalan'] || row['Street'] || '');
-                        let area = String(row['Taman'] || row['Area'] || row['Kawasan'] || '');
-                        let bandar = String(row['Bandar'] || row['City'] || row['Bandar / City'] || '');
-                        let state = String(row['State'] || row['Negeri'] || '');
-                        let postcode = String(row['Postcode'] || row['Poskod'] || row['Poskod'] || '');
+                        // Read explicit columns if they exist (some Excel formats have separate columns)
+                        let exHouse = String(row['House No'] || row['No Rumah'] || row['No. Rumah'] || '');
+                        let exStreet = String(row['Jalan'] || row['Street'] || '');
+                        let exArea = String(row['Taman'] || row['Area'] || row['Kawasan'] || '');
+                        let exBandar = String(row['Bandar'] || row['City'] || row['Bandar / City'] || '');
+                        let exState = String(row['State'] || row['Negeri'] || '');
+                        let exPostcode = String(row['Postcode'] || row['Poskod'] || '');
 
-                        // Source text for extraction: prefer full address if available
-                        const sourceText = rawFullAddr || '';
+                        // Use extractMalaysianAddress to parse the combined Address intelligently
+                        const parsed = extractMalaysianAddress(rawAddr);
 
-                        // Smart extraction from full address when individual columns are EMPTY
-                        if (!house && sourceText) {
-                            const hm = sourceText.match(/(?:No\.?\s*|no\.?\s*)(\d+[-\/]?\d*[A-Za-z]?)/i);
-                            if (hm) house = `No. ${hm[1]}`;
-                        }
-                        if (!street && sourceText) {
-                            const sm = sourceText.match(/Jalan\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9\/]+)?/i);
-                            if (sm) street = sm[0].trim();
-                        }
-                        if (!area && sourceText) {
-                            const am = sourceText.match(/(?:Taman|Tmn|Pangsapuri|Apartment|Flat|Ozana)\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+){0,4}/i);
-                            if (am) {
-                                // Stop area match at known boundary words
-                                area = am[0].replace(/\s+(Jalan|No|Melaka|Ayer|Bukit|Alor|Jasin|\d{5}).*/i, '').trim();
-                            }
-                        }
-                        if (!bandar && sourceText) {
-                            if (/Ayer\s*Keroh/i.test(sourceText)) bandar = 'Ayer Keroh';
-                            else if (/Bukit\s*Katil/i.test(sourceText)) bandar = 'Bukit Katil';
-                            else if (/Melaka\s*Tengah/i.test(sourceText)) bandar = 'Melaka Tengah';
-                            else if (/Alor\s*Gajah/i.test(sourceText)) bandar = 'Alor Gajah';
-                            else if (/Jasin/i.test(sourceText)) bandar = 'Jasin';
-                            else if (/Durian\s*Tunggal/i.test(sourceText)) bandar = 'Durian Tunggal';
-                            else if (/Klebang/i.test(sourceText)) bandar = 'Klebang';
-                            else if (/Batu\s*Berendam/i.test(sourceText)) bandar = 'Batu Berendam';
-                            else if (/Cheng/i.test(sourceText)) bandar = 'Cheng';
-                        }
-                        if (!postcode && sourceText) {
-                            const pm = sourceText.match(/\b(\d{5})\b/);
-                            if (pm) postcode = pm[1];
-                        }
-                        if (!state && sourceText) {
-                            if (/Melaka|Malacca/i.test(sourceText)) state = 'Melaka';
-                        }
-
-                        // Apply defaults for anything still empty
-                        house = house || 'No. -';
-                        street = street || 'Jalan -';
-                        area = area || 'Kawasan -';
-                        bandar = bandar || 'Melaka';
-                        state = state || 'Melaka';
-                        postcode = postcode || '75450';
-
-                        // Smart full address assembly: if no raw full address, build from components
-                        let fullAddr = rawFullAddr;
-                        if (!fullAddr) {
-                            fullAddr = `${house}, ${street}, ${area}, ${postcode} ${bandar}, ${state}`;
-                        }
+                        // Merge: Explicit columns override extracted values
+                        const house = exHouse || parsed.house;
+                        const street = exStreet || parsed.street;
+                        const area = exArea || parsed.area;
+                        const bandar = exBandar || parsed.bandar;
+                        const state = exState || parsed.state;
+                        const postcode = exPostcode || parsed.postcode;
+                        const fullAddr = rawAddr || `${house}, ${street}, ${area}, ${postcode} ${bandar}, ${state}`;
 
                         parsedDeliveries.push({
-                            id: String(trackingId),
-                            recipient: { name: String(recipientName), phone: String(phone) },
+                            id: trackingId,
+                            recipient: { name: recipientName, phone: phone },
                             address: {
                                 state: state,
                                 cityBandar: bandar,
@@ -821,6 +807,136 @@ function handleExcelUpload(event) {
     }
 
     event.target.value = '';
+}
+
+// ============================================================================
+// CORE: Malaysian Address Intelligence Parser
+// Extracts: No. Rumah, Jalan, Taman, Bandar, Postcode, State from ANY address string
+// Handles abbreviations: JLN=Jalan, TMN=Taman, BKT=Bukit, etc.
+// Handles junk: "ALAMAT:", "Address:", trailing ", MY", "NULL", duplicated postcodes
+// ============================================================================
+function extractMalaysianAddress(rawAddr) {
+    let addr = String(rawAddr || '');
+
+    // Step 1: Clean junk prefixes and suffixes
+    addr = addr.replace(/^(?:ALAMAT\s*:\s*|Address\s*:\s*|M\s*-\s*\d*\s*Alamat\s*:\s*)/i, '');
+    addr = addr.replace(/,\s*MY\s*$/i, '');   // Remove trailing ", MY"
+    addr = addr.replace(/,\s*NULL\s*/gi, '');   // Remove NULL
+    addr = addr.replace(/\s+/g, ' ').trim();
+
+    // Step 2: Expand common Malaysian abbreviations
+    const expanded = addr
+        .replace(/\bJLN\b/gi, 'Jalan')
+        .replace(/\bJln\b/g, 'Jalan')
+        .replace(/\bTMN\b/gi, 'Taman')
+        .replace(/\bTmn\b/g, 'Taman')
+        .replace(/\bBKT\b/gi, 'Bukit')
+        .replace(/\bBkt\b/g, 'Bukit')
+        .replace(/\bSEK\b/gi, 'Seksyen')
+        .replace(/\bLRG\b/gi, 'Lorong');
+
+    // Step 3: Extract POSTCODE (5-digit number)
+    let postcode = '75450';
+    const postcodeMatch = expanded.match(/\b(\d{5})\b/);
+    if (postcodeMatch) postcode = postcodeMatch[1];
+
+    // Step 4: Extract HOUSE NUMBER
+    // Patterns: "No. 2", "NO.2", "No 22", "no. 4", "No: 20", "No, 8", "2," at start, "9 JALAN" (bare number before Jalan)
+    const housePatterns = [
+        /(?:No\.?\s*[,:]?\s*)(\d+[-\/]?\d*[A-Za-z]?)/i,     // "No. 2", "NO.2", "No: 20", "No, 8", "No 22"
+        /^(\d+[A-Za-z]?)\s*,/,                                // "2," at start of address
+        /^(\d+[A-Za-z]?)\s+(?:Jalan|JALAN|jalan)/             // "9 JALAN" bare number before street
+    ];
+    let house = 'No. -';
+    for (const pattern of housePatterns) {
+        const hm = expanded.match(pattern);
+        if (hm) {
+            house = `No. ${hm[1]}`;
+            break;
+        }
+    }
+
+    // Step 5: Extract JALAN (Street)
+    // Patterns: "Jalan Puncak 1", "Jalan BKD 23", "Jalan Saujana 2/20", "Jalan OZ 27", "jalan Bukit 44"
+    let street = 'Jalan -';
+    const streetMatch = expanded.match(/(?:Jalan|jalan|JALAN)\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9\/]+)?/i);
+    if (streetMatch) {
+        street = streetMatch[0].trim();
+        // Trim trailing area/city words ONLY if they are NOT part of the street name
+        // e.g. "Jalan BKD 50 Taman..." → keep "Jalan BKD 50", remove "Taman..."
+        street = street.replace(/\s+(?:Taman|Ozana|Seksyen|Indah|Permai|Damai|Height|Jaya).*$/i, '').trim();
+        // Don't strip Bukit/Ayer/Melaka from street if it IS part of the street name like "Jalan Bukit 44"
+    }
+
+    // Step 6: Extract TAMAN / AREA
+    // Patterns: "Taman Puncak Bukit Katil", "Taman Bukit Katil Damai 2", "Ozana Villas Country Resort"
+    let area = 'Kawasan -';
+    const areaPatterns = [
+        /(?:Taman|Ozana)\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+){0,5}/i
+    ];
+    for (const pattern of areaPatterns) {
+        const am = expanded.match(pattern);
+        if (am) {
+            let rawArea = am[0].trim();
+            // Stop area name at known boundary words (postcode, state, country)
+            rawArea = rawArea.replace(/\s+(?:\d{5}|Melaka(?:\s+Tengah)?|Ayer\s+Keroh|Malaysia)\b.*/i, '').trim();
+            // Stop area name at ", " comma-boundary
+            if (rawArea.includes(',')) rawArea = rawArea.split(',')[0].trim();
+            area = rawArea;
+            break;
+        }
+    }
+    // Fallback: "Saujana Permai" / "Saujana Seksyen 2" / "Puncak Bukit Katil" without "Taman" prefix
+    if (area === 'Kawasan -') {
+        const fallbackArea = expanded.match(/(?:Saujana|Puncak|Ozana)\s+[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+){0,3}/i);
+        if (fallbackArea) {
+            let rawArea = fallbackArea[0].trim();
+            rawArea = rawArea.replace(/\s+(?:\d{5}|Melaka|Ayer|Malaysia)\b.*/i, '').trim();
+            // Don't trim "Bukit" if it's part of the area name like "Puncak Bukit Katil"
+            area = 'Taman ' + rawArea;
+        }
+    }
+    // Final fallback: check for "Seksyen X" pattern (e.g. "Jalan Saujana 2/22 Seksyen 2")
+    if (area === 'Kawasan -') {
+        const sekMatch = expanded.match(/Seksyen\s+\d+/i);
+        const saujanaMatch = expanded.match(/Saujana/i);
+        if (sekMatch && saujanaMatch) {
+            area = 'Taman Saujana ' + sekMatch[0];
+        }
+    }
+
+    // Step 7: Extract BANDAR / CITY
+    // Look for known Melaka cities/towns in the address
+    let bandar = 'Melaka';
+    const bandarPatterns = [
+        { regex: /Ayer\s*Keroh/i, name: 'Ayer Keroh' },
+        { regex: /Bukit\s*Katil/i, name: 'Bukit Katil' },
+        { regex: /Melaka\s*Tengah/i, name: 'Melaka Tengah' },
+        { regex: /Alor\s*Gajah/i, name: 'Alor Gajah' },
+        { regex: /Jasin/i, name: 'Jasin' },
+        { regex: /Durian\s*Tunggal/i, name: 'Durian Tunggal' },
+        { regex: /Klebang/i, name: 'Klebang' },
+        { regex: /Batu\s*Berendam/i, name: 'Batu Berendam' },
+        { regex: /Cheng/i, name: 'Cheng' },
+        { regex: /Krubong/i, name: 'Krubong' },
+        { regex: /Bachang/i, name: 'Bachang' },
+        { regex: /Tangga\s*Batu/i, name: 'Tangga Batu' }
+    ];
+    for (const bp of bandarPatterns) {
+        if (bp.regex.test(expanded)) {
+            bandar = bp.name;
+            break;
+        }
+    }
+
+    // Step 8: Extract STATE
+    let state = 'Melaka';
+    if (/Melaka|Malacca/i.test(expanded)) state = 'Melaka';
+    else if (/Johor/i.test(expanded)) state = 'Johor';
+    else if (/Selangor/i.test(expanded)) state = 'Selangor';
+    else if (/Negeri\s*Sembilan/i.test(expanded)) state = 'Negeri Sembilan';
+
+    return { house, street, area, bandar, postcode, state };
 }
 
 function downloadSampleCsv() {
@@ -1600,56 +1716,62 @@ function parseRawTextToDeliveries(text) {
     const parsedDeliveries = [];
 
     lines.forEach((line, idx) => {
-        const cleanLine = line.trim();
+        let cleanLine = line.trim();
+
+        // Remove leading line number: "1. " or "1) " or "1 - "
+        cleanLine = cleanLine.replace(/^\d+[\.\)\-]\s*/, '');
 
         // Extract Phone (Malaysian 01x / +601x)
-        const phoneMatch = cleanLine.match(/(?:\+?6?01[0-9]-?[0-9]{7,8})|(?:01[0-9]\s?[0-9]{7,8})/);
-        const phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '012-3456789';
+        const phoneMatch = cleanLine.match(/(?:\+?6?0?1[0-9][-\s]?[0-9]{7,8})/);
+        let phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '012-3456789';
+        // Convert +60 format
+        if (phone.startsWith('+60')) phone = '0' + phone.substring(3);
+        else if (phone.startsWith('60') && phone.length > 10) phone = '0' + phone.substring(2);
+        // Insert dash for readability
+        if (/^01\d{8,9}$/.test(phone)) phone = phone.substring(0, 3) + '-' + phone.substring(3);
 
-        // Extract Tracking Resi ID if available
-        const resiMatch = cleanLine.match(/\b([A-Z0-9]{10,16})\b/i);
+        // Extract Tracking Resi ID if available (10-16 chars alphanumeric)
+        const resiMatch = cleanLine.match(/\b([A-Z]{2,4}\d{6,14}[A-Z]{0,2})\b/i);
         const trackingId = resiMatch ? resiMatch[1].toUpperCase() : `TXT${Date.now().toString().slice(-5)}${idx + 1}`;
 
-        let fullAddress = cleanLine;
+        // Split by common delimiters to find name vs address
+        // Use " - " (space-dash-space) as primary delimiter to avoid breaking phone numbers and names
         let name = `Penerima #${idx + 1}`;
+        let addressPart = cleanLine;
 
-        // Smart delimiter split by '-', '|', or ','
-        const parts = cleanLine.split(/[-|,]/).map(p => p.trim());
-        if (parts.length >= 3) {
-            name = parts[0].replace(/^[0-9]+\.\s*/, '').trim() || name;
-            fullAddress = parts.slice(2).join(', ');
+        const dashParts = cleanLine.split(/\s+-\s+/);
+        if (dashParts.length >= 3) {
+            name = dashParts[0].trim() || name;
+            // Address is everything after name and phone/resi segments
+            addressPart = dashParts.slice(2).join(', ');
+        } else if (dashParts.length === 2) {
+            name = dashParts[0].trim() || name;
+            addressPart = dashParts[1].trim();
         } else {
-            fullAddress = cleanLine.replace(phone, '').replace(trackingId, '').replace(/^[0-9]+\.\s*/, '').trim();
+            // Fallback: remove phone and resi from line as address
+            addressPart = cleanLine
+                .replace(phoneMatch ? phoneMatch[0] : '', '')
+                .replace(resiMatch ? resiMatch[0] : '', '')
+                .replace(/^\s*[-|,]\s*/, '')
+                .trim();
         }
 
-        const houseMatch = fullAddress.match(/(?:No\.?|House)?\s*(\d+[-/]?\d*)/i);
-        const house = houseMatch ? `No. ${houseMatch[1]}` : 'No. 1';
-
-        const streetMatch = fullAddress.match(/Jalan\s+[\w\d\s]+/i);
-        const street = streetMatch ? streetMatch[0].trim() : 'Jalan Utama';
-
-        const tamanMatch = fullAddress.match(/Taman\s+[\w\d\s]+/i) || fullAddress.match(/Ozana\s+[\w\d\s]+/i);
-        const area = tamanMatch ? tamanMatch[0].trim() : 'Taman Melaka';
-
-        let bandar = 'Bukit Katil';
-        if (/Ayer\s+Keroh/i.test(fullAddress)) bandar = 'Ayer Keroh';
-        if (/Melaka\s+Tengah/i.test(fullAddress)) bandar = 'Melaka Tengah';
-        if (/Alor\s+Gajah/i.test(fullAddress)) bandar = 'Alor Gajah';
-        if (/Jasin/i.test(fullAddress)) bandar = 'Jasin';
+        // Use the shared Malaysian Address Intelligence Parser
+        const parsed = extractMalaysianAddress(addressPart);
 
         parsedDeliveries.push({
             id: trackingId,
             recipient: { name: name, phone: phone },
             address: {
-                state: 'Melaka',
-                cityBandar: bandar,
-                area: area,
-                street: street,
-                house: house,
-                postcodeCity: `75450 ${bandar}`,
-                full: fullAddress
+                state: parsed.state,
+                cityBandar: parsed.bandar,
+                area: parsed.area,
+                street: parsed.street,
+                house: parsed.house,
+                postcodeCity: `${parsed.postcode} ${parsed.bandar}`,
+                full: addressPart
             },
-            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: area },
+            location: { lat: 2.2350 + (idx * 0.002), lng: 102.3100 + (idx * 0.002), name: parsed.area },
             status: 'Pending',
             estDelivery: 'Scheduled Delivery'
         });
