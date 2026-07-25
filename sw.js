@@ -1,10 +1,10 @@
-// ParcelExpress Mobile & Tablet PWA Service Worker v12
-const CACHE_NAME = 'parcelexpress-v12';
+// ParcelExpress Mobile & Tablet PWA Service Worker v13
+const CACHE_NAME = 'parcelexpress-v13';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
-    './style.css?v=12',
-    './script.js?v=12',
+    './style.css?v=13',
+    './script.js?v=13',
     './manifest.json',
     'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
@@ -15,7 +15,7 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('[ServiceWorker] Caching App Shell v12');
+            console.log('[ServiceWorker] Caching App Shell v13');
             return cache.addAll(ASSETS_TO_CACHE);
         }).then(() => self.skipWaiting())
     );

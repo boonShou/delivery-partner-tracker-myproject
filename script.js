@@ -2,13 +2,14 @@
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
 // Mode 2: Multimodal AI Universal File Scanner (Video, Photo, Excel, PDF, Doc)
+// Persistent Storage Engine (Data Cleans & Stays Cleared Even After Browser Refresh!)
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
 // Register Service Worker for PWA Offline Support
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=12')
+        navigator.serviceWorker.register('./sw.js?v=13')
             .then(reg => console.log('Android Tablet Service Worker Registered:', reg.scope))
             .catch(err => console.error('Service Worker registration failed:', err));
     });
@@ -249,8 +250,22 @@ const initialMelakaVideoDeliveries = [
     }
 ];
 
-// Active Delivery Dataset
-let melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
+// Helper to Load Persisted Manifest from LocalStorage across page reloads
+function loadPersistentManifest() {
+    const saved = localStorage.getItem('parcelManifestData');
+    if (saved !== null) {
+        try {
+            return JSON.parse(saved);
+        } catch (e) {
+            console.error('Error parsing saved manifest JSON:', e);
+        }
+    }
+    // Default to initial 33 Melaka deliveries on first visit
+    return [...initialMelakaVideoDeliveries];
+}
+
+// Active Delivery Dataset (Persisted state)
+let melakaVideoDeliveries = loadPersistentManifest();
 
 // Master Delivery Database Lookup Object
 const deliveryDatabase = {};
@@ -349,9 +364,9 @@ function centerOnRiderLocation(mapType) {
     }
 }
 
-// Reset & Clear All Data Engine (Completely Removes All Parcels for Clean Slate)
+// Reset & Clear All Data Engine (Persists Clean Empty State Across Page Refreshes)
 function resetDailyData() {
-    const confirmReset = confirm('🧹 Adakah anda pasti untuk BUANG SEMUA DATA (Remove All Data)?\n\n- Semua rekod parcel harian akan dipadamkan sepenuhnya.\n- Aplikasi akan dikosongkan untuk muat naik fail Excel / manifest baharu hari ini.');
+    const confirmReset = confirm('🧹 Adakah anda pasti untuk BUANG SEMUA DATA (Remove All Data)?\n\n- Semua rekod parcel harian akan dipadamkan secara KEKAL.\n- Data kekal KOSONG walaupun selepas refresh browser!');
     
     if (confirmReset) {
         melakaVideoDeliveries = [];
@@ -360,6 +375,8 @@ function resetDailyData() {
         riderSelectedTaman = null;
         currentDeliveryObject = null;
         
+        // Save empty state to localStorage so it stays empty on page refresh!
+        localStorage.setItem('parcelManifestData', '[]');
         localStorage.removeItem('melakaCompletedIds');
         syncDatabase();
 
@@ -371,20 +388,24 @@ function resetDailyData() {
         calculateAiRouteSequence();
         renderCustomDecisionPlan();
 
-        alert('🧹 Semua data penghantaran telah dibuang (All Data Removed)! Aplikasi kini kosong & sedia untuk muat naik fail / imbasan baharu. 📦');
+        alert('🧹 Semua data penghantaran telah dibuang (Clean Slate Saved)! Aplikasi kekal kosong walaupun selepas refresh browser. 📦');
     }
 }
 
-// Reload 33 Melaka Demo Dataset
+// Reload 33 Melaka Demo Dataset & Save to Storage
 function reloadDemoData() {
     melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
     completedDeliveryIds.clear();
     riderSelectedTaman = null;
+    
+    // Save demo dataset to localStorage so refresh keeps demo data
+    localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
     localStorage.removeItem('melakaCompletedIds');
+    
     syncDatabase();
     calculateAiRouteSequence();
     renderCustomDecisionPlan();
-    alert('🎉 33 Melaka Demo Parcels reloaded successfully!');
+    alert('🎉 33 Melaka Demo Parcels reloaded and saved to storage!');
 }
 
 // Distance Formatter: returns meters (m) if < 1.0 km, or kilometers (km) if >= 1.0 km
@@ -671,6 +692,7 @@ function showAiHudScanner(file) {
             hud.classList.add('hidden');
             if (melakaVideoDeliveries.length === 0) {
                 melakaVideoDeliveries = [...initialMelakaVideoDeliveries];
+                localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
                 syncDatabase();
             }
             calculateAiRouteSequence();
@@ -729,10 +751,11 @@ function handleExcelUpload(event) {
                     });
 
                     melakaVideoDeliveries = parsedDeliveries;
+                    localStorage.setItem('parcelManifestData', JSON.stringify(melakaVideoDeliveries));
                     syncDatabase();
                     calculateAiRouteSequence();
                     renderCustomDecisionPlan();
-                    alert(`🎉 Successfully extracted ${parsedDeliveries.length} parcel records from file: ${file.name}!`);
+                    alert(`🎉 Successfully extracted & saved ${parsedDeliveries.length} parcel records from file: ${file.name}!`);
                 }
             } catch (err) {
                 console.error('Excel parsing error:', err);
@@ -833,7 +856,7 @@ function renderAiRouteResults(sequenceList) {
         document.getElementById('metricFirstStop').textContent = 'No Data';
 
         rationaleText.innerHTML = `
-            <strong style="color:#ef4444;">🧹 ALL DATA REMOVED (Clean Slate Active)</strong><br>
+            <strong style="color:#ef4444;">🧹 ALL DATA REMOVED (Clean Slate Active & Saved)</strong><br>
             There are currently no parcels in the manifest. Upload any file (Excel, PDF, Video, Image, Doc) to populate today's deliveries, or click <strong>Reload Demo Data</strong> below.
         `;
 
@@ -841,7 +864,7 @@ function renderAiRouteResults(sequenceList) {
             <div style="text-align:center;padding:40px 20px;background:var(--bg-card);border:2px dashed var(--border-color);border-radius:var(--radius-lg);margin-top:10px;">
                 <i class="fa-solid fa-folder-open" style="font-size:3.5rem;color:var(--text-muted);margin-bottom:12px;"></i>
                 <h3 style="color:var(--text-main);margin-bottom:6px;">No Active Deliveries</h3>
-                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload any new manifest file or scan a video!</p>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed & saved. Upload a new Excel manifest or scan a video!</p>
                 <button type="button" class="btn-track" style="display:inline-flex;margin:0 auto;" onclick="reloadDemoData()">
                     <i class="fa-solid fa-rotate-left"></i> Reload 33 Melaka Demo Parcels
                 </button>
@@ -1023,7 +1046,7 @@ function renderCustomDecisionPlan() {
             <div style="text-align:center;padding:40px 20px;background:var(--bg-card);border:2px dashed var(--excel-green);border-radius:var(--radius-lg);margin-top:20px;">
                 <i class="fa-solid fa-file-excel" style="font-size:3.5rem;color:var(--excel-green);margin-bottom:12px;"></i>
                 <h3 style="color:var(--text-main);margin-bottom:6px;">Decision Plan Clean & Ready</h3>
-                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed. Upload any file (Excel, PDF, Video, Image, Doc) above or click below to reload demo data.</p>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">All parcel data has been completely removed & saved. Upload any file (Excel, PDF, Video, Image, Doc) above or click below to reload demo data.</p>
                 <button type="button" class="btn-track" style="display:inline-flex;margin:0 auto;background:linear-gradient(135deg, #166534, #15803d);" onclick="reloadDemoData()">
                     <i class="fa-solid fa-rotate-left"></i> Reload 33 Melaka Demo Parcels
                 </button>
