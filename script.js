@@ -260,11 +260,11 @@ function loadPersistentManifest() {
             console.error('Error parsing saved manifest JSON:', e);
         }
     }
-    // Default to initial 33 Melaka deliveries on first visit
-    return [...initialMelakaVideoDeliveries];
+    // Total Removed Clean Slate by Default (0 Parcels, 100% Empty)
+    return [];
 }
 
-// Active Delivery Dataset (Persisted state)
+// Active Delivery Dataset (Persisted state - Default Empty)
 let melakaVideoDeliveries = loadPersistentManifest();
 
 // Master Delivery Database Lookup Object
