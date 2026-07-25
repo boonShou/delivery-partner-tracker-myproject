@@ -1,7 +1,7 @@
 /* ==========================================================================
    ParcelExpress Rider Tracker & AI Route Optimizer - CSS Stylesheet
    Optimized for Mobile Smartphones, Android Tablets & Desktop
-   Mode 3: Live Distance (m / km) & Bandar Tagging Styles
+   Features: Floating "Where Am I?" Map Center & Daily Data Reset Button
    ========================================================================== */
 
 /* 1. CSS Custom Properties & Color Palette */
@@ -118,6 +118,62 @@ h1, h2, h3, h4, h5, h6 {
 
 .hidden-file-input {
     display: none;
+}
+
+/* Floating "Where Am I?" Locate Button on Map Overlay */
+.map-locate-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 999;
+    background: #2563eb;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    transition: var(--transition);
+}
+
+.map-locate-btn:hover {
+    background: #1d4ed8;
+    transform: scale(1.04);
+}
+
+/* Reset Daily Data Button in Header */
+.btn-reset-daily {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+}
+
+body.dark-theme .btn-reset-daily {
+    background: #7f1d1d;
+    color: #fecaca;
+    border-color: #b91c1c;
+}
+
+.btn-reset-daily:hover {
+    background: #ef4444;
+    color: #ffffff;
+    border-color: #dc2626;
 }
 
 /* Live Distance & Bandar Badges */
@@ -238,7 +294,8 @@ body.dark-theme .bandar-tag {
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .live-clock {
@@ -253,8 +310,8 @@ body.dark-theme .bandar-tag {
 }
 
 .theme-toggle-btn {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 1px solid var(--border-color);
     background: var(--bg-subtle);
@@ -1348,6 +1405,8 @@ body.dark-theme .sequence-item-card.is-completed {
     .taman-status-group { width: 100%; justify-content: space-between; }
     .street-parcel-item { flex-direction: column; align-items: flex-start; gap: 8px; }
     .spi-actions { width: 100%; justify-content: flex-end; }
+    
+    .map-locate-btn { padding: 6px 12px; font-size: 0.76rem; top: 10px; right: 10px; }
 }
 
 /* TABLET OPTIMIZATIONS (768px - 1280px) */

@@ -1,7 +1,7 @@
 // ==========================================================================
 // ParcelExpress - AI Vision Video Scanner & Smart Route Optimizer System
 // Real Data Extracted from: WhatsApp Video 2026-07-25 at 19.24.40.mp4
-// Mode 2 & Mode 3: Live GPS Position Integration across AI Route & Decision Plan
+// Features: "Where Am I?" Live GPS Location Center & Daily Data Reset Engine
 // Optimized for Mobile Smartphones & Android Tablets
 // ==========================================================================
 
@@ -304,6 +304,59 @@ function initLiveGpsTracking() {
         }, { enableHighAccuracy: true, timeout: 5000 });
 
         navigator.geolocation.watchPosition(updatePos, (err) => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+    }
+}
+
+// "Where Am I?" Locate Me Button logic for maps
+function centerOnRiderLocation(mapType) {
+    if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            liveRiderPos.lat = pos.coords.latitude;
+            liveRiderPos.lng = pos.coords.longitude;
+            
+            let targetMap = null;
+            if (mapType === 'single') targetMap = activeMapInstance;
+            if (mapType === 'ai') targetMap = aiRouteMapInstance;
+            if (mapType === 'custom') targetMap = customDecisionMapInstance;
+            if (mapType === 'all') targetMap = customDecisionMapInstance || aiRouteMapInstance || activeMapInstance;
+
+            if (targetMap) {
+                targetMap.flyTo([liveRiderPos.lat, liveRiderPos.lng], 16, { animate: true, duration: 1.2 });
+                
+                const radarIcon = L.divIcon({
+                    className: 'custom-map-icon rider-radar-pin',
+                    html: `<div style="background:#2563eb;color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 0 20px rgba(37,99,235,0.8);border:3px solid white;"><i class="fa-solid fa-crosshairs"></i></div>`,
+                    iconSize: [38, 38], iconAnchor: [19, 19]
+                });
+
+                L.marker([liveRiderPos.lat, liveRiderPos.lng], { icon: radarIcon }).addTo(targetMap)
+                    .bindPopup(`<strong>📍 YOU ARE HERE!</strong><br>GPS Coords: ${liveRiderPos.lat.toFixed(4)}, ${liveRiderPos.lng.toFixed(4)}<br>Live Location Active`).openPopup();
+            } else {
+                alert(`📍 Live GPS Position: ${liveRiderPos.lat.toFixed(4)}, ${liveRiderPos.lng.toFixed(4)}`);
+            }
+        }, (err) => {
+            alert('Sila benarkan akses GPS lokasi pada browser mudah alih anda.');
+        });
+    }
+}
+
+// Reset & Clean Everyday Data Engine
+function resetDailyData() {
+    const confirmReset = confirm('🧹 Adakah anda pasti untuk reset & bersihkan data penghantaran harian?\n\n- Semua status selesai (Completed) akan di-reset ke Pending.\n- Memanifestasikan data baru untuk tugas hari ini.');
+    
+    if (confirmReset) {
+        localStorage.removeItem('melakaCompletedIds');
+        completedDeliveryIds.clear();
+        
+        melakaVideoDeliveries.forEach(item => {
+            item.status = 'Pending';
+        });
+        
+        syncDatabase();
+        calculateAiRouteSequence();
+        renderCustomDecisionPlan();
+
+        alert('🧹 Data harian telah dibersihkan & di-reset! Bersedia untuk tugas penghantaran baharu hari ini. 🎉');
     }
 }
 

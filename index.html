@@ -25,8 +25,8 @@
     <!-- Leaflet CSS for Live Interactive Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-    <!-- Custom CSS (v6 Cache-Buster) -->
-    <link rel="stylesheet" href="style.css?v=6">
+    <!-- Custom CSS (v7 Cache-Buster) -->
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="light-theme">
 
@@ -45,6 +45,10 @@
                 </div>
                 <div class="header-actions">
                     <div class="live-clock" id="liveClock">--:--:--</div>
+                    <!-- Reset & Clean Everyday Data Button -->
+                    <button type="button" class="btn-reset-daily" id="btnResetDaily" onclick="resetDailyData()" title="Clean & Reset Daily Data for New Day Run">
+                        <i class="fa-solid fa-broom"></i> <span>Reset Daily Data</span>
+                    </button>
                     <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Dark Mode" title="Toggle Light/Dark Theme">
                         <i class="fa-solid fa-moon"></i>
                     </button>
@@ -223,6 +227,10 @@
 
                         <div class="map-container-box">
                             <div id="map" class="interactive-map"></div>
+                            <!-- Floating "Where Am I?" Button -->
+                            <button type="button" class="map-locate-btn" onclick="centerOnRiderLocation('single')" title="Center Map on My GPS Location">
+                                <i class="fa-solid fa-crosshairs"></i> Where Am I? (My Location)
+                            </button>
                             <div class="map-overlay-info">
                                 <span><i class="fa-solid fa-location-dot color-red"></i> Target Destination</span>
                                 <span><i class="fa-solid fa-motorcycle color-blue"></i> Rider Position</span>
@@ -414,8 +422,12 @@
 
                         <div class="map-container-box">
                             <div id="aiRouteMap" class="interactive-map"></div>
+                            <!-- Floating "Where Am I?" Button -->
+                            <button type="button" class="map-locate-btn" onclick="centerOnRiderLocation('ai')" title="Center Map on My GPS Location">
+                                <i class="fa-solid fa-crosshairs"></i> Where Am I? (My Location)
+                            </button>
                             <div class="map-overlay-info">
-                                <span><i class="fa-solid fa-motorcycle color-blue"></i> Melaka Hub</span>
+                                <span><i class="fa-solid fa-motorcycle color-blue"></i> Live Rider Position</span>
                                 <span><i class="fa-solid fa-location-dot color-red"></i> Sequence Stops (#1 to #33)</span>
                             </div>
                         </div>
@@ -532,6 +544,10 @@
 
                     <div class="map-container-box">
                         <div id="customDecisionMap" class="interactive-map"></div>
+                        <!-- Floating "Where Am I?" Button -->
+                        <button type="button" class="map-locate-btn" onclick="centerOnRiderLocation('custom')" title="Center Map on My GPS Location">
+                            <i class="fa-solid fa-crosshairs"></i> Where Am I? (My Location)
+                        </button>
                         <div class="map-overlay-info">
                             <span><i class="fa-solid fa-motorcycle color-blue"></i> Live Rider Position</span>
                             <span><i class="fa-solid fa-location-dot color-red"></i> Bandar & Taman Parcels (m / km)</span>
@@ -569,7 +585,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Leaflet JS for Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- App Script (v6 Cache-Buster) -->
-    <script src="script.js?v=6"></script>
+    <!-- App Script (v7 Cache-Buster) -->
+    <script src="script.js?v=7"></script>
 </body>
 </html>
