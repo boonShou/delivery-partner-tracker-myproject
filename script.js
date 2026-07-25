@@ -278,6 +278,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiveClock();
     initTheme();
     setupInputListeners();
+    // Pre-calculate and render all 33 checklist items immediately
+    calculateAiRouteSequence();
 });
 
 function switchTab(tabName) {
@@ -607,6 +609,8 @@ function renderAiRouteResults(sequenceList) {
     const container = document.getElementById('sequenceListContainer');
     const rationaleText = document.getElementById('aiRationaleText');
 
+    if (!container || !resultsCard) return;
+
     container.innerHTML = '';
     resultsCard.classList.remove('hidden');
 
@@ -699,6 +703,7 @@ function renderAiRouteResults(sequenceList) {
 
 function initAiRouteMap(sequenceList) {
     const mapBox = document.getElementById('aiRouteMap');
+    if (!mapBox) return;
     if (aiRouteMapInstance) { aiRouteMapInstance.remove(); aiRouteMapInstance = null; }
 
     aiRouteMapInstance = L.map(mapBox).setView([2.2350, 102.3100], 13);
